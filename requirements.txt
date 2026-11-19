@@ -3,3 +3,4 @@ django
 channels-redis
 channels[daphne]
 django-environ
+django-browser-reload

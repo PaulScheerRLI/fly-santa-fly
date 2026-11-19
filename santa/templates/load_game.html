@@ -4,36 +4,39 @@
 <audio id="jump" src={% static "audio/jump.mp3"%}></audio>
 <audio id="win" src={% static "audio/win.mp3"%}></audio>
 <audio id="gameover" src={% static "audio/game_over.mp3"%}></audio>
-
+<script>
+let img_path = "{% static "images"%}/"
+let gameoverScreenImg = new Image();
+gameoverScreenImg.src = img_path + "gameoverScreenImg.png"
+let victoryScreenImg = new Image();
+victoryScreenImg.src = img_path + "victoryScreenImg.png"
+let startScreenImg = new Image();
+startScreenImg.src = img_path + "startScreenImg.png"
+</script>
 <script src={% static "js/app.js"%}></script>
 <script src={% static "js/level_reader.js"%}></script>
 <script src={% static "js/audio.js"%}></script>
 
 <script>
-    let img_path = "{% static "images"%}"
+
     const bgImage = new Image();
-    bgImage.src = img_path+ "/bg.png";
+    bgImage.src = img_path+ "bg_vert.png";
     let images = [];
     for (let i = 1; i < 5; i++) {
       const img = new Image(); // Create new img element
-      img.src = img_path + "/img" + i + ".png"; // Set source path
+      img.src = img_path + "img" + i + ".png"; // Set source path
       images.push(img);
     }
     let jumpImg = new Image();
-    jumpImg.src = img_path + "/jump.png";
+    jumpImg.src = img_path + "jump.png";
     
     let textureImg = new Image();
-    textureImg.src = img_path + "/texture.png"
+    textureImg.src = img_path + "texture.png"
 
     let victoryImg = new Image();
-    victoryImg.src = img_path + "/victory.PNG"
+    victoryImg.src = img_path + "victory.PNG"
 
-    let gameoverScreenImg = new Image();
-    gameoverScreenImg.src = img_path + "/gameoverScreenImg.png"
-    let victoryScreenImg = new Image();
-    victoryScreenImg.src = img_path + "/victoryScreenImg.png"
-    let startScreenImg = new Image();
-    startScreenImg.src = img_path + "/startScreenImg.png"
+
 
     const canvas = document.getElementById("canvas");
     const ctx = canvas.getContext("2d");
@@ -43,11 +46,12 @@
     ctx.canvas.width = width;
     ctx.canvas.height = height;
 
-	gamestate = new Gamestate();
+    gamestate = new Gamestate();
     let player = new Player(100, 200, 50, 80);
-	player.images = images;
+    player.images = images;
     player.jumpImg = jumpImg;
-	gamestate.background = bgImage;
+
+    gamestate.background = bgImage;
     gamestate.textureImg = textureImg;
     gamestate.victoryScreenImg = victoryScreenImg;
     gamestate.startScreenImg = startScreenImg;
@@ -76,9 +80,10 @@
     function start() {
       gamestate.switchMode("play");
     }
-    startScreenImg.onload = function(){
-
+    window.onload = function(){
         requestAnimationFrame(main);
+        gamestate.switchMode("play");
+
     }
     </script>
         <div>
