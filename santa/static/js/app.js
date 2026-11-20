@@ -21,6 +21,12 @@ const startEvent = new Event("StartGame");
 const gameOverEvent = new Event("GameOver");
 const deathEvent = new Event("Death");
 const winEvent = new Event("Win");
+
+// caotic system with val 500
+const max_speed = 200
+
+
+
 class Gamestate {
   constructor() {
     this.drawables = new Array();
@@ -42,9 +48,10 @@ class Gamestate {
     this.victoryScreenImg = null;
     this.gameoverScreenImg = null;
     this.startScreenImg = null;
+  }
 
-
-
+  move_command(num) {
+    this.x_command = num;
   }
 
   addDrawable(drawable) {
@@ -130,6 +137,8 @@ class Gamestate {
   }
 
   move() {
+    let event = new CustomEvent('move', { detail: this })
+    document.dispatchEvent(event)
     this.background_y += this.up_speed * this.dt / 4;
     let outside = []
     let i = 0;
@@ -145,8 +154,13 @@ class Gamestate {
     }
     let d_y = this.player.y_speed * this.dt;
     this.player.y_pos += d_y;
+
+    // first option
     let new_x_speed = this.player.x_speed + this.x_command
-    const max_speed = 200
+
+    // option with inertia
+    new_x_speed = this.player.x_speed + (this.x_command * 20 - this.player.x_speed) / 100
+
     new_x_speed = clamp(-max_speed, new_x_speed, max_speed)
     this.player.x_speed = new_x_speed;
     this.player.x_pos += (new_x_speed * this.dt);

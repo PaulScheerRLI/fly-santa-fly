@@ -1,0 +1,36 @@
+  .left-right-btn-container {
+  	background-color: red;
+  	display: flex;
+  	flex-direction: row;
+  	min-height: 10ch;
+  	gap: 10px;
+
+  	input {
+  		background-color: green;
+  		height: 100px;
+  		display: block;
+  		flex-grow: 1;
+  	}
+
+  }
+
+  .canvas-container {
+  	display: flex;
+  	flex-direction: row;
+
+  }
+
+  input[type="range"]::-moz-range-thumb {
+  	width: 24px;
+  	height: 24px;
+  	background: rebeccapurple;
+  	border: 2px solid white;
+  	border-radius: 50%;
+  	cursor: pointer;
+
+  	::before {
+  		content: 'asdf';
+  		color: red;
+
+  	}
+  }
