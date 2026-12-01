@@ -1,0 +1,38 @@
+{% load static %}
+<audio id="music" src={% static "audio/run_santa_run_bg.mp3"%}></audio>
+<audio id="countdown" src={% static "audio/start_sound_beep_3.mp3"%}></audio>
+<audio id="jump" src={% static "audio/jump.mp3"%}></audio>
+<audio id="win" src={% static "audio/win.mp3"%}></audio>
+<audio id="gameover" src={% static "audio/game_over.mp3"%}></audio>
+<script>
+let img_path = "{% static "images"%}/"
+let gameoverScreenImg = new Image();
+gameoverScreenImg.src = img_path + "gameoverScreenImg.png"
+let victoryScreenImg = new Image();
+victoryScreenImg.src = img_path + "victoryScreenImg.png"
+let startScreenImg = new Image();
+startScreenImg.src = img_path + "startScreenImg.png"
+</script>
+<script src={% static "js/app.js"%}></script>
+<script src={% static "js/level_reader.js"%}></script>
+<script src={% static "js/audio.js"%}></script>
+
+<script>
+
+    const bgImage = new Image();
+    bgImage.src = img_path+ "bg_vert.png";
+    let images = [];
+    for (let i = 1; i < 5; i++) {
+      const img = new Image(); // Create new img element
+      img.src = img_path + "img" + i + ".png"; // Set source path
+      images.push(img);
+    }
+    let jumpImg = new Image();
+    jumpImg.src = img_path + "jump.png";
+    
+    let textureImg = new Image();
+    textureImg.src = img_path + "texture.png"
+
+    let victoryImg = new Image();
+    victoryImg.src = img_path + "victory.PNG"
+  </script>

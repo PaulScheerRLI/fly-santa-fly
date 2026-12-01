@@ -11,31 +11,51 @@
 // px per second per second
 const width = 500;
 const height = 800;
-// px per second
-const jumpheight = 200; // px
-const jumptime = 1.2; // second
-const grav = jumpheight * 8 / jumptime / jumptime;
-const jump_speed = grav * jumptime / 2;
-const speed_up = 1 / 60; //per second
 const startEvent = new Event("StartGame");
 const gameOverEvent = new Event("GameOver");
 const deathEvent = new Event("Death");
 const winEvent = new Event("Win");
 
-// caotic system with val 500
-const max_speed = 200
+
+// Gamesettings
+let motion_system = 1;
+// accelartion based settings, inertia inside acc_factor
+let acc_factor = 1
+// speed based_settings
+// speed_factor determines target_speed
+let speed_factor = 10
+//speed inertia determines how fast target_speed is reached
+let speed_inertia = 1
+// position_based setting
+let position_inertia = 1
+// generic motion setting
+let max_speed = 500;
+let up_speed = 200
+let command_max = 50
+let bounce_factor = 1
 
 
+window.addEventListener('DOMContentLoaded', () => {
+  document.querySelector("[name='motion_system']").value = motion_system
+  document.querySelector("[name='acc_factor']").value = acc_factor
+  document.querySelector("[name='speed_factor']").value = speed_factor
+  document.querySelector("[name='speed_inertia']").value = speed_inertia
+  document.querySelector("[name='position_inertia']").value = position_inertia
+  document.querySelector("[name='max_speed']").value = max_speed
+  document.querySelector("[name='up_speed']").value = up_speed
+  document.querySelector("[name='command_max']").value = command_max
+  document.querySelector("[name='bounce_factor']").value = bounce_factor
+}
+)
 
 class Gamestate {
-  constructor() {
+  constructor(ctx) {
     this.drawables = new Array();
     this.player = null;
     this.currentMode = this.play;
     this.mode = "play";
     this.ctx = ctx;
     this.y_pos = 0;
-    this.up_speed = 200;
     this.x_command = -5;
     this.playTime = 0;
     this.score = 0;
@@ -139,11 +159,12 @@ class Gamestate {
   move() {
     let event = new CustomEvent('move', { detail: this })
     document.dispatchEvent(event)
-    this.background_y += this.up_speed * this.dt / 4;
+    this.background_y += up_speed * this.dt / 16;
     let outside = []
     let i = 0;
     for (const drawable of this.drawables) {
-      drawable.y_pos += this.up_speed * this.dt;
+      drawable.y_pos += up_speed * this.dt;
+      // remove all items to  the left of the screen
       if (drawable.x_pos + drawable.width < -100) {
         outside.push(i)
       }
@@ -155,18 +176,32 @@ class Gamestate {
     let d_y = this.player.y_speed * this.dt;
     this.player.y_pos += d_y;
 
-    // first option
-    let new_x_speed = this.player.x_speed + this.x_command
+    let new_x_speed
+    let command = clamp(-command_max, this.x_command, command_max)
+    // first motion_system
+    // command is accelartion
+    if (typeof motion_system === 'undefined' || motion_system == 1) {
+      new_x_speed = this.player.x_speed + command * acc_factor
+    } else if (motion_system == 2) {
+      // second motion_system
+      // command is target speed. Some inertia
+      let target_speed = command * speed_factor
+      new_x_speed = this.player.x_speed + (target_speed - this.player.x_speed) / (speed_inertia * speed_factor)
 
-    // option with inertia
-    new_x_speed = this.player.x_speed + (this.x_command * 20 - this.player.x_speed) / 100
-
+    } else {
+      const x_pos_target = (command + command_max) / (2 * command_max) * this.ctx.canvas.width
+      new_x_speed = (x_pos_target - this.player.x_pos) / position_inertia
+      // console.log(this.x_command, x_pos_target, this.player.x_pos, this.player.x_speed)
+    }
     new_x_speed = clamp(-max_speed, new_x_speed, max_speed)
     this.player.x_speed = new_x_speed;
     this.player.x_pos += (new_x_speed * this.dt);
-    if (this.player.x_pos > width - this.player.width + 5 || this.player.x_pos < 0) {
-      this.player.x_speed = -this.player.x_speed;
-      this.x_command = -this.x_command;
+    if (this.player.x_pos > width - this.player.width + 5) {
+      this.player.x_speed = -Math.abs(this.player.x_speed) * bounce_factor;
+      // this.x_command = -this.x_command;
+    }
+    else if (this.player.x_pos < 0) {
+      this.player.x_speed = Math.abs(this.player.x_speed) * bounce_factor;
     }
   }
 
@@ -184,7 +219,14 @@ class Gamestate {
     if (this.player.shouldJump) {
       this.player.jump();
     }
-
+    // cleanup of stale drawables
+    let arr = this.drawables
+    for (let i = arr.length - 1; i >= 0; i--) {
+      let drawable = arr[i]
+      if (drawable.y_pos > this.ctx.canvas.height + 100) {
+        arr.splice(i, 1);
+      }
+    }
     // lastRenderTime = currentTime;
     // better keep it at the end in case something throws in this callback,
     // we don't want it to throw every painting frames indefinitely
@@ -218,8 +260,6 @@ class Gamestate {
     newBox.images = [gamestate.gameoverScreenImg]
     gamestate.player.x_speed = 0;
     gamestate.addDrawable(newBox);
-
-
     this.ctx.fillText("Score: " + score, 100, 350);
     this.ctx.fillStyle = "beige";
   }
@@ -396,9 +436,6 @@ class Box extends Drawable {
     }
     return false;
   }
-
-  collide(angle) {
-  }
 }
 
 function getCrossPoint(px1, py1, dx1, dy1, px2, py2, dx2, dy2) {
@@ -466,23 +503,7 @@ class Player extends Box {
     canvasContext.drawImage(jump, this.x_pos, this.y_pos, this.width, this.height);
   }
 
-  update(dt) {
-    // forces changing speed
-    this.y_speed = this.y_speed + grav * dt;
-  }
 
-
-  jump() {
-    if (this.canJump == false) {
-      return;
-
-    }
-
-    let e = new CustomEvent("jump", { time: this.playTime });
-    window.dispatchEvent(e);
-    this.y_speed -= jump_speed;
-    this.canJump = false;
-  }
   /*
     move(){
       this.x_pos =(this.x_pos+ this.x_speed) % canvas.width;
@@ -491,25 +512,6 @@ class Player extends Box {
     }
   */
 
-  collide(angle) {
-    // collision only effects the drawable for now
-    if (angle[1] < 0) {
-      this.canJump = true;
-    }
-    let speed = [this.x_speed, this.y_speed];
-    //  get the projection of the speed on the normalized normal vector of the vertice
-    let dot_product = speed.reduce((sum, x, i) => sum + x * angle[i], 0);
-    if (dot_product < 0) {
-      let length_squared = angle.reduce((sum, x) => sum + x ** 2, 0);
-      let projected = angle.map((x) => x * dot_product / length_squared);
-      let new_speed = speed.map((x, i) => x - projected[i]);
-      this.x_speed = new_speed[0];
-      this.y_speed = new_speed[1];
-    }
-    // reset_state object to border of collision
-    this.x_pos += angle[0];
-    this.y_pos += angle[1];
-  }
 }
 
 function leftTurn(vector) {
@@ -615,6 +617,23 @@ function generatelevel(gamestate) {
   //   gamestate.addDrawable(new_box);
   // }
   //
+}
+
+function add_top_box(x, gamestate) {
+  const boxFraction = 10
+  const w = gamestate.ctx.canvas.width
+  const h = gamestate.ctx.canvas.height
+  const boxWidth = w / boxFraction
+  const boxHeight = h / boxFraction
+  const rx = x
+  const ry = 0
+  const top = 0
+  let new_box = new Box(rx * w, top - boxHeight, boxWidth, boxHeight);
+  new_box.images = [gamestate.textureImg];
+  gamestate.addDrawable(new_box);
+}
+
+function generate_random_boxes() {
   const boxFraction = 10
   const w = gamestate.ctx.canvas.width
   const h = gamestate.ctx.canvas.height

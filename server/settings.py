@@ -26,7 +26,7 @@ env = environ.Env()
 # OS environment variables take precedence over variables from .env file
 env.read_env(str(ROOT_DIR.path(".env")))
 
-
+SECURE_SSL_REDIRECT = False
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/4.1/howto/deployment/checklist/
 
@@ -40,10 +40,11 @@ ALLOWED_HOSTS = ["*"]
 IP = os.environ.get("IP")  # https://santa-run-django.apps.rl-institut.de
 PORT = int(os.environ.get("PORT", 8000))
 
+STATIC_ROOT = BASE_DIR / "staticfiles"
 # Application definition
 
 INSTALLED_APPS = [
-    # "daphne",
+    "daphne",
     # 'django.contrib.admin',
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -51,6 +52,8 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "santa.apps.SantaConfig",
+    # for runserver_plus which can serve as daphne+staticfiles+ certification
+    "django_extensions",
     # 'channels',
     "django_browser_reload",
     # "django_watchfiles",
@@ -58,6 +61,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -102,6 +106,7 @@ CHANNEL_LAYERS = {
         # "BACKEND": "channels.layers.InMemoryChannelLayer",
         "CONFIG": {
             "hosts": [REDIS_HOST],
+            "expiry": 1,  # messages expire after 1 second
             # "ssl_context": ... (optional)
         },
     },

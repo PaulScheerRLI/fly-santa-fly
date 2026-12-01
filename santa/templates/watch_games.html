@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+{% load static %}
+<html>
+  <head>
+    <meta charset="utf-8"/>
+    <title>Fly, Santa, Fly!</title>
+
+    <link rel="stylesheet" href="{% static 'css/input.css' %}">
+  <script type="text/javascript" src="{% static '3rdparty/qrcode/qrcode.min.js' %}"></script>
+  </head>
+  <body>
+
+    <!-- game assets all games can reference  -->
+    {% include "./game_assets.html" %}
+
+    <!-- exposes create_game(element) which returns a gamestate -->
+    {% include "./load_game.html" %}
+    <script>
+    let gamestates = []
+    function connect_gamestate(element, gid){
+      let gamestate=create_game(element);
+      gamestates.push(gamestate)
+
+      window.addEventListener("start", (event)=>{
+        gamestate.switchMode("play");
+      })
+      const ws_scheme = (window.location.protocol == 'https:') ? 'wss' : 'ws';
+      const ws = new WebSocket(ws_scheme +'://' + window.location.host + '/ws/santa/'+gid+'/');
+      ws.onclose = e => {console.log("Error: socket closed unexpectedly", e);};
+      ws.onmessage = m => {
+        console.log('message for :'+gid)
+        let data = JSON.parse(m.data)
+        let movedata = data["beta_avg"];
+        gamestate.move_command(+(movedata))
+      };
+    }
+    </script>
+    <div style="display: flex;justify-content:space-between; gap:2%">
+      <div class="settings">
+    
+       <label>"motion_system"<input type="number" name="motion_system" oninput="motion_system=event.target.value"></label>
+        <label>"acc_factor"<input type="number" name="acc_factor" oninput="acc_factor=event.target.value"></label>
+        <label>"speed_factor"<input type="number" name="speed_factor" oninput="speed_factor=event.target.value"></label>
+        <label>"speed_inertia"<input type="number" name="speed_inertia" oninput="speed_inertia=event.target.value"></label>
+        <label>"position_inertia"<input type="number" name="position_inertia" oninput="position_inertia=event.target.value"></label>
+        <label>"max_speed"<input type="number" name="max_speed" oninput="max_speed=event.target.value"></label>
+        <label>"up_speed"<input type="number" name="up_speed" oninput="up_speed=event.target.value"></label>
+        <label>"command_max"<input type="number" name="command_max" oninput="command_max=event.target.value"></label>
+        <label>"bounce_factor"<input type="number" name="bounce_factor" oninput="bounce_factor=event.target.value"></label>
+
+
+      </div>
+
+    {% for game in games %}
+    <div id='canvas-container-{{game}}'>
+      <h1>{{game}}</h1>
+      <canvas></canvas>
+
+      <script>
+      connect_gamestate(document.getElementById("canvas-container-{{game}}"), '{{game}}')
+
+      </script>
+      {% comment %}
+      <div >
+      <div>Current Speed: <span id="player1xspeed">0</span></div>
+      <div>Current Accel: <span id="player1xaccel">0</span></div>
+      </div>  
+      {% endcomment %}
+
+      <script>
+
+      // let i=1
+      // const step=10
+      // document.addEventListener('move', (event)=>{
+      //   i++;
+      //   if (i % step !=0) return;
+      //   document.getElementById('player1xspeed').innerHTML = (event.detail.player.x_speed).toFixed(2)
+      //   document.getElementById('player1xaccel').innerHTML = (event.detail.x_command).toFixed(2)
+      // })
+      </script>
+
+
+
+    </div>
+
+    {% endfor %}
+
+    </div>
+    <script>
+
+    let random=0
+    let lastRenderTime = 0;
+    function main(currentTime) {
+      random = Math.random()
+      for (const gamestate of gamestates) {
+      gamestate.set_dt((currentTime - lastRenderTime) / 1000);
+      lastRenderTime = currentTime;
+      gamestate.currentMode();
+      const nr_drawwables = 5
+      const l = gamestate.drawables.length-1
+      const last = gamestate.drawables[l]
+      const height = gamestate.ctx.canvas.height;
+        if (!last || last.y_pos>height/nr_drawwables) {
+          add_top_box(random, gamestate)
+        } 
+      }
+      window.requestAnimationFrame(main);
+    }
+
+
+    function start(){
+      for (const gamestate of gamestates){
+        console.log('play')
+        gamestate.switchMode("play");
+      }
+    }
+    window.onload = function(){
+      start()
+      requestAnimationFrame(main);
+    }
+
+
+
+
+    </script>
+
+    <!-- Buttons after creating the js which buttons reference -->
+    <div style="min-height:8vh; height:8vh; max-height:8vh;">
+      <button id="startButton" onclick="start()" style="width:45%; height:100%;">
+        Start
+      </button>
+
+    <div id='qrcodeid' style="width: 100px;background-color: red; height:200px">x</div>
+    </div>
+    <br><br>
+
+
+    <!-- <input name="levelInput" type="file" id="fileInput" accept=".svg"> -->
+
+    <script>
+
+    var qrcode = null;
+    function generateQR(addr) {
+      if (qrcode){
+        console.log('fo')
+        qrcode.makeCode(addr);
+      }
+      else{
+        console.log('bar')
+        qrcode = new QRCode(document.getElementById("qrcodeid"), {
+          text: addr,
+          width : 250,
+          height : 250,
+        });
+      }
+    }
+
+    // generateQR(window.location.origin+'{% url 'random_game_select'%}?{% for game in games %}gameid={{game}}&{% endfor %}') 
+
+    let addr = "{{ ip }}:{{ port }}{% url 'random_game_select'%}?{% for game in games %}gameid={{game}}&{% endfor %}";
+    if (!addr.startsWith("http"))
+      addr = "https://" + addr;
+    generateQR(addr) 
+    </script>
+  </body>
+</html>

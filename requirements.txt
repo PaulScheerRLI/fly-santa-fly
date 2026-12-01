@@ -4,3 +4,8 @@ channels-redis
 channels[daphne]
 django-environ
 django-browser-reload
+django-extensions 
+werkzeug 
+pyOpenSSL
+redis>=5.0,<6.0
+whitenoise

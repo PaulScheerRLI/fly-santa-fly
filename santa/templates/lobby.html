@@ -84,21 +84,40 @@
       <span>RLI-Claus needs your help to bring the many great decarbonisation concepts that his little helpers have produced in his workshop in icy Adlershof to the people.</span><br><br><span>Made by: Moritz, Paul S., Raoul, Stefan</span>
     </div>
     <div class="buttons">
-      <a href="{% url 'click' %}" class="btn btn-primary m-1">Push the Button!</a>
+        {% comment %}
+          
+        <a href="{% url 'click' %}" class="btn btn-primary m-1">Push the Button!</a>
+        {% endcomment %}
       <a href="{% url 'watch' %}" class="btn btn-primary m-1">Watch the Game!</a>
       <a href="{% url 'single_play' %}" class="btn btn-primary m-1">Play Solo!</a>
+      <a href="{% url 'nav' %}" class="btn btn-primary m-1">Nav</a>
     </div>
+
+    <form
+      action="create_game/"
+      method="POST"
+    >
+      {% csrf_token %}
+    <label>
+      Anzahl Spieler
+      <input type="number" name="num_players" min="1" max="4" value="2" >
+    </label>
+      <button type="submit">Neues Spiel erstellen</button>
+    </form>
   </div>
 
   <audio id="lobby-join-audio" src={% static "audio/bell.mp3"%}></audio>
   <audio id="lobby-background-audio" src={% static "audio/lobby_background.mp3"%}></audio>
 
+
   <script>
+    {% comment %}
+      
     var should_jump = false;
     var is_jumping = false;
     var num_players = 0;
     const ws_scheme = (window.location.protocol == 'https:') ? 'wss' : 'ws';
-    const ws = new WebSocket(ws_scheme +'://' + window.location.host + '/ws/santa/');
+    const ws = new WebSocket(ws_scheme +'://' + window.location.host + '/ws/santa/123/456/?foo=bar');
     ws.onclose = e => {console.log("Error: socket closed unexpectedly", e);};
     ws.onmessage = m => {
       //console.log(m);
@@ -180,6 +199,7 @@
        })
 
 
+    {% endcomment %}
   </script>
 </body>
 </html>

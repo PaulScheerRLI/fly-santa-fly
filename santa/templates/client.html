@@ -1,45 +1,49 @@
 <!DOCTYPE html>
 <html>
-<head>
-  <meta charset="utf-8"/>
-  <title>Run, Santa, Run!</title>
-</head>
-<body>
-  <div style="min-height:95vh; height:95vh; max-height:95vh;">
-    <button id="btn" style="width:100%; height:100%;">
-      Jump!
-    </button>
-  </div>
+  <head>
+    <meta charset="utf-8"/>
+    <title>Fly, Santa, Fly!</title>
+  </head>
+  <body>
+    <h1 id='beta'>xx</h1>
+    <h1 id='td'></h1>
 
-  <script>
-      const ws_scheme = (window.location.protocol == 'https:') ? 'wss' : 'ws';
-      const ws = new WebSocket(ws_scheme+'://' + window.location.host + '/ws/');
-    const btn = document.getElementById('btn');
-    btn.onmousedown = down;
-    btn.onmouseup = up;
-    // mobile: no mouse, but touch events
-    btn.ontouchstart = down;
-    btn.ontouchend = up;
-    // mobile: long click opens context menu
-    btn.oncontextmenu = e => {
-      event.preventDefault();
-      event.stopPropagation();
-      return false;
-    };
+    <script>
 
-    function down(e) {
-      ws.send('{"action": "jump"}');
-      e.preventDefault();
-      e.target.style.backgroundColor = 'darkblue';
+    const ws_scheme = (window.location.protocol == 'https:') ? 'wss' : 'ws';
+    const ws = new WebSocket(ws_scheme+'://' + window.location.host + '/ws/player/{{gid}}/');
+
+    let base = 1
+    last = null
+    {% comment %}
+    document.addEventListener('click', ()=>{
+      console.log(base)
+      ws.send(`{"beta": ${base}}`);
+      base ++;
+
+    })
+    {% endcomment %}
+    function move(value){
+      ws.send(`{"beta": ${value}}`);
+      ws.send(`{"beta": ${value}}`);
+      document.getElementById('beta').innerHTML=value.toFixed(2)
     }
 
-    function up(e) {
-      ws.send('{"action": ""}');
-      e.preventDefault();
-      e.target.style.backgroundColor = '';
-    }
+      function handleOrientation(event) {
+        let now = Date.now() // ms
+        if (last==null ||now-last>50){ // 200ms
+          let x = event.beta; // In degree in the range [-180,180)
+          ws.send(`{"beta": ${x}}`);
+          document.getElementById('beta').innerHTML=x.toFixed(2)
+          document.getElementById('td').innerHTML=now-last
+          last = Date.now(); 
+        }
 
-    ws.onclose = e => {console.log("Error: socket closed unexpectedly", e);};
-  </script>
-</body>
+      }
+
+      window.addEventListener("deviceorientation", handleOrientation);
+      ws.onclose = e => {console.log("Error: socket closed unexpectedly", e);};
+    </script>
+        <input type="range" oninput="console.log(this.value); move(+(this.value))" min="-50" max="50">
+  </body>
 </html>

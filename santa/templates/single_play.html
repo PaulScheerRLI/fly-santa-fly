@@ -6,6 +6,7 @@
   <title>Run, Santa, Run!</title>
 
   <script type="text/javascript" src="{% static '3rdparty/qrcode/qrcode.min.js' %}"></script>
+    <link rel="stylesheet" href="{% static 'css/input.css' %}">
 
   <style>
     @keyframes jump {
@@ -13,29 +14,44 @@
       50% { transform: translateY(-10px); }
       100% { transform: translateY(0); }
     }
+
   </style>
 </head>
 <body>
   <label for="avatar">Choose level as svg File:</label>
     <input name="levelInput" type="file" id="fileInput" accept=".svg">
 
+
+    <div class='canvas-container'>
     <canvas id="canvas"></canvas>
-  </div>
+      <div >
+        <div>Current Speed: <span id="player1xspeed">0</span></div>
+        <div>Current Accel: <span id="player1xaccel">0</span></div>
+      </div>
+    </div>
 
       {% include "./load_game.html" %}
   <!-- Buttons after creating the js which buttons reference -->
-  <div style="min-height:10vh; height:10vh; max-height:10vh;">
-    <button style="width:50%; height:100%;"
-            id="jumpButton"
-            onmousedown="jump()"
-            onmouseup="notJump()"
-            onmouseout="notJump()"
-    >
-      Jump
-    </button>
+  <div >
+      <div class="left-right-btn-container">
+        <input type="range" oninput="console.log(this.value); move(+(this.value))" min="-50" max="50">
+      </div>
     <button id="startButton" onclick="start()" style="width:45%; height:100%;">
       Start
     </button>
   </div>
 </body>
 </html>
+
+<script>
+let i = 0
+const step=10
+document.addEventListener('move', (event)=>{
+  i++;
+  if (i % step !=0) return;
+  document.getElementById('player1xspeed').innerHTML = (event.detail.player.x_speed).toFixed(2)
+  document.getElementById('player1xaccel').innerHTML = (event.detail.x_command).toFixed(2)
+}
+)
+
+</script>
