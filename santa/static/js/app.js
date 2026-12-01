@@ -22,16 +22,14 @@ let motion_system = 1;
 // accelartion based settings, inertia inside acc_factor
 let acc_factor = 1
 // speed based_settings
-// speed_factor determines target_speed
-let speed_factor = 10
 //speed inertia determines how fast target_speed is reached
-let speed_inertia = 1
+let speed_inertia = 100
 // position_based setting
 let position_inertia = 1
-// generic motion setting
+// generic motion setting, also scales the command to max speed in speed mode
 let max_speed = 500;
 let up_speed = 200
-let command_max = 50
+let command_max = 1
 let bounce_factor = 1
 
 
@@ -185,8 +183,8 @@ class Gamestate {
     } else if (motion_system == 2) {
       // second motion_system
       // command is target speed. Some inertia
-      let target_speed = command * speed_factor
-      new_x_speed = this.player.x_speed + (target_speed - this.player.x_speed) / (speed_inertia * speed_factor)
+      let target_speed = command * max_speed
+      new_x_speed = this.player.x_speed + (target_speed - this.player.x_speed) / Math.max(1, speed_inertia)
 
     } else {
       const x_pos_target = (command + command_max) / (2 * command_max) * this.ctx.canvas.width
@@ -196,13 +194,16 @@ class Gamestate {
     new_x_speed = clamp(-max_speed, new_x_speed, max_speed)
     this.player.x_speed = new_x_speed;
     this.player.x_pos += (new_x_speed * this.dt);
+    const min_speed = 10
     if (this.player.x_pos > width - this.player.width + 5) {
-      this.player.x_speed = -Math.abs(this.player.x_speed) * bounce_factor;
-      // this.x_command = -this.x_command;
+      console.log('bounced')
+      this.player.x_speed = Math.min(-Math.abs(this.player.x_speed) * bounce_factor, -min_speed);
     }
     else if (this.player.x_pos < 0) {
-      this.player.x_speed = Math.abs(this.player.x_speed) * bounce_factor;
+      this.player.x_speed = Math.max(Math.abs(this.player.x_speed) * bounce_factor, min_speed);
     }
+    // make sure the player does not get lost
+    this.player.x_pos = clamp(0 - this.player.width, this.player.x_pos, width + this.player.width)
   }
 
   play() {

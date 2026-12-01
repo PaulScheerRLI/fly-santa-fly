@@ -45,7 +45,6 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 
 INSTALLED_APPS = [
     "daphne",
-    # 'django.contrib.admin',
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
@@ -54,9 +53,8 @@ INSTALLED_APPS = [
     "santa.apps.SantaConfig",
     # for runserver_plus which can serve as daphne+staticfiles+ certification
     "django_extensions",
-    # 'channels',
+    'channels',
     "django_browser_reload",
-    # "django_watchfiles",
 ]
 
 MIDDLEWARE = [
@@ -111,6 +109,10 @@ CHANNEL_LAYERS = {
         },
     },
 }
+
+# game logic
+CLIENT_FREQ = env.int('CLIENT_FREQ', 20)  # each client sends this many updates per second
+SERVER_FREQ = env.int('SERVER_FREQ', 25)  # the game updates position this many times per second
 
 # Database
 # https://docs.djangoproject.com/en/4.1/ref/settings/#databases

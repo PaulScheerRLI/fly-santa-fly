@@ -14,7 +14,100 @@ from channels.generic.websocket import AsyncWebsocketConsumer
 import json
 import socket
 
-words = ["foo", "bar", "bong", "baz", "bip"]
+words = [
+    "unicorn",
+    "wizard",
+    "goblin",
+    "dragon",
+    "phoenix",
+    "mermaid",
+    "fairy",
+    "sorcerer",
+    "witch",
+    "warlock",
+    "griffin",
+    "pegasus",
+    "centaur",
+    "troll",
+    "elf",
+    "dwarf",
+    "vampire",
+    "werewolf",
+    "zombie",
+    "ghost",
+    "specter",
+    "demon",
+    "angel",
+    "druid",
+    "spellbook",
+    "wand",
+    "potion",
+    "crystal",
+    "amulet",
+    "talisman",
+    "rune",
+    "sigil",
+    "enchantment",
+    "curse",
+    "hex",
+    "charm",
+    "alchemy",
+    "illusion",
+    "fireball",
+    "lightning",
+    "thunder",
+    "frost",
+    "shadow",
+    "stardust",
+    "moonlight",
+    "sunfire",
+    "ether",
+    "mana",
+    "arcane",
+    "mystic",
+    "celestial",
+    "astral",
+    "mystery",
+    "prophecy",
+    "oracle",
+    "destiny",
+    "fate",
+    "dimension",
+    "portal",
+    "sanctuary",
+    "labyrinth",
+    "abyss",
+    "underworld",
+    "kingdom",
+    "enchanted",
+    "magical",
+    "mythical",
+    "legendary",
+    "ancient",
+    "immortal",
+    "eternal",
+    "divine",
+    "forbidden",
+    "sacred",
+    "haunted",
+    "cursed",
+    "blessed",
+    "dragonfire",
+    "spellbound",
+    "nightshade",
+    "moonstone",
+    "starlight",
+    "darkness",
+    "mirage",
+    "wraith",
+    "basilisk",
+    "kraken",
+    "leviathan",
+    "sphinx",
+    "hydra",
+]
+
+last_update = {}
 
 
 def create_game(request):
@@ -50,7 +143,7 @@ def watch_games(request):
 
 
 def click(request, gid):
-    context = dict(gid=gid)
+    context = dict(gid=gid, freq=settings.CLIENT_FREQ)
     return render(request, "client.html", context)
 
 
@@ -68,14 +161,19 @@ def lobby(request):
             ip = "123"
     else:
         ip = settings.IP
-    return render(request, "lobby.html", {"ip": ip, "port": settings.PORT})
+    return render(
+        request,
+        "lobby.html",
+        {"ip": ip, "port": settings.PORT, "freq": settings.SERVER_FREQ},
+    )
 
 
 def navigation(request):
     return render(request, "device_orientation.html")
 
 
-players = dict()  # ip -> player is jumping
+players = dict()  # ip -> position [-1, 1]
+
 
 last = None
 from dataclasses import dataclass
@@ -169,16 +267,18 @@ class Consumer(AsyncWebsocketConsumer):
 
     async def receive(self, text_data):
         # receive message from websocket
-        global last
+        # global last_update
+        # last = last_update.get(self.game.id)
         players = self.game.players
-        players[self] = json.loads(text_data)["beta"]
-        if last:
-            now = time.time()
-            # throttle to 100 ms
-            if now - last < 0.050:
-                return
-            last = now
-        last = last or time.time()
+        if self.isplayer:
+            players[self] = json.loads(text_data)["beta"]
+        # if last:
+        #     now = time.time()
+        #     # throttle to 100 ms
+        #     if now - last < 0.050:
+        #         return
+        #     last = now
+        # last_update[self.game.id] = last or time.time()
         await self.channel_layer.group_send(
             self.santa_channel_name,
             {
