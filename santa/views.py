@@ -15,96 +15,15 @@ import json
 import socket
 
 words = [
-    "unicorn",
-    "wizard",
-    "goblin",
-    "dragon",
-    "phoenix",
-    "mermaid",
-    "fairy",
-    "sorcerer",
-    "witch",
-    "warlock",
-    "griffin",
-    "pegasus",
-    "centaur",
-    "troll",
-    "elf",
-    "dwarf",
-    "vampire",
-    "werewolf",
-    "zombie",
-    "ghost",
-    "specter",
-    "demon",
-    "angel",
-    "druid",
-    "spellbook",
-    "wand",
-    "potion",
-    "crystal",
-    "amulet",
-    "talisman",
-    "rune",
-    "sigil",
-    "enchantment",
-    "curse",
-    "hex",
-    "charm",
-    "alchemy",
-    "illusion",
-    "fireball",
-    "lightning",
-    "thunder",
-    "frost",
-    "shadow",
-    "stardust",
-    "moonlight",
-    "sunfire",
-    "ether",
-    "mana",
-    "arcane",
-    "mystic",
-    "celestial",
-    "astral",
-    "mystery",
-    "prophecy",
-    "oracle",
-    "destiny",
-    "fate",
-    "dimension",
-    "portal",
-    "sanctuary",
-    "labyrinth",
-    "abyss",
-    "underworld",
-    "kingdom",
-    "enchanted",
-    "magical",
-    "mythical",
-    "legendary",
-    "ancient",
-    "immortal",
-    "eternal",
-    "divine",
-    "forbidden",
-    "sacred",
-    "haunted",
-    "cursed",
-    "blessed",
-    "dragonfire",
-    "spellbound",
-    "nightshade",
-    "moonstone",
-    "starlight",
-    "darkness",
-    "mirage",
-    "wraith",
-    "basilisk",
-    "kraken",
-    "leviathan",
-    "sphinx",
-    "hydra",
+    "Dasher",
+    "Dancer",
+    "Prancer",
+    "Vixen",
+    "Comet",
+    "Cupid",
+    "Donner",
+    "Blitzen",
+    "Rudolph",
 ]
 
 last_update = {}
@@ -112,7 +31,7 @@ last_update = {}
 
 def create_game(request):
     context = dict()
-    num_players = int(request.POST.get("num_players", 2))
+    num_players = int(request.GET.get("num_players", 2))
     num_players = min(max(1, num_players), 4)
     gameids = random.sample(words, k=num_players)
     redirect_url = reverse(
@@ -272,20 +191,21 @@ class Consumer(AsyncWebsocketConsumer):
         players = self.game.players
         if self.isplayer:
             players[self] = json.loads(text_data)["beta"]
-        # if last:
-        #     now = time.time()
-        #     # throttle to 100 ms
-        #     if now - last < 0.050:
-        #         return
-        #     last = now
-        # last_update[self.game.id] = last or time.time()
+
+        # make sure the values can be summed. Discard other values
+        num_vals = []
+        for x in players:
+            try:
+                num_vals.append(float(x))
+            except:
+                pass
         await self.channel_layer.group_send(
             self.santa_channel_name,
             {
                 "type": "msg",
                 "message": {
-                    "players": len(players),
-                    "beta_avg": sum(players.values()) / len(players),
+                    "players": len(num_vals),
+                    "beta_avg": sum(num_vals) / len(num_vals),
                 },
             },
         )

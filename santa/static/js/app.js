@@ -23,7 +23,7 @@ let motion_system = 1;
 let acc_factor = 1
 // speed based_settings
 //speed inertia determines how fast target_speed is reached
-let speed_inertia = 100
+let speed_inertia = 20
 // position_based setting
 let position_inertia = 1
 // generic motion setting, also scales the command to max speed in speed mode
@@ -36,7 +36,6 @@ let bounce_factor = 1
 window.addEventListener('DOMContentLoaded', () => {
   document.querySelector("[name='motion_system']").value = motion_system
   document.querySelector("[name='acc_factor']").value = acc_factor
-  document.querySelector("[name='speed_factor']").value = speed_factor
   document.querySelector("[name='speed_inertia']").value = speed_inertia
   document.querySelector("[name='position_inertia']").value = position_inertia
   document.querySelector("[name='max_speed']").value = max_speed

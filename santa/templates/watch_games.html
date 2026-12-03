@@ -55,7 +55,6 @@
       <div class="settings">
         <label>motion_system <input type="number" name="motion_system" oninput="motion_system = this.valueAsNumber"></label>
         <label>acc_factor <input type="number" name="acc_factor" oninput="acc_factor = this.valueAsNumber"></label>
-        <label>speed_factor <input type="number" name="speed_factor" oninput="speed_factor = this.valueAsNumber"></label>
         <label>speed_inertia <input type="number" name="speed_inertia" oninput="speed_inertia = this.valueAsNumber"></label>
         <label>position_inertia <input type="number" name="position_inertia" oninput="position_inertia = this.valueAsNumber"></label>
         <label>max_speed <input type="number" name="max_speed" oninput="max_speed = this.valueAsNumber"></label>
@@ -168,12 +167,17 @@
       }
     }
 
-    // generateQR(window.location.origin+'{% url 'random_game_select'%}?{% for game in games %}gameid={{game}}&{% endfor %}') 
+    generateQR(window.location.origin+'{% url 'random_game_select'%}?{% for game in games %}gameid={{game}}&{% endfor %}') 
 
+    {% comment %}
+      
     let addr = "{{ ip }}:{{ port }}{% url 'random_game_select'%}?{% for game in games %}gameid={{game}}&{% endfor %}";
+    addr = "{{ ip }}:{{ port }}{% url 'random_game_select'%}?{% for game in games %}gameid={{game}}&{% endfor %}";
     if (!addr.startsWith("http"))
       addr = "https://" + addr;
     generateQR(addr) 
+
+    {% endcomment %}
     </script>
   </body>
 </html>
