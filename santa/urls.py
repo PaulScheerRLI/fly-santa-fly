@@ -2,9 +2,8 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
-    path("", views.lobby, name="lobby"),
-    # get a click/control view for a specifc gid / game+santa nr combo
-    path("click/<str:gid>/", views.click, name="click"),
+    path("", views.client, name="client"),
+    path("lobby", views.lobby, name="lobby"),
     # pass gameids as queryparam and connect to rooms
     path("watch/", views.watch_games, name="watch"),
     # endpoint to create a new game with set amount of players
@@ -22,10 +21,10 @@ urlpatterns = [
 websocket_urlpatterns = [
     # per game there are multiple santas. each gets its own endpoint
     path("ws/<str:isplayer>/<str:gid>/", views.Consumer.as_asgi()),
-    # # there are multiple games, each with their own id, players are auto added to one of the groups. 
+    # # there are multiple games, each with their own id, players are auto added to one of the groups.
     # path("ws/<int:gameid>/", views.Consumer.as_asgi()),
     # # or join a specific santa group
-    # path("ws/<str:isplayer>/<int:gameid>/<int:santaid>/", views.Consumer.as_asgi()), 
+    # path("ws/<str:isplayer>/<int:gameid>/<int:santaid>/", views.Consumer.as_asgi()),
     # # join paths are created from the game site, which has the group number as state
 
 ]

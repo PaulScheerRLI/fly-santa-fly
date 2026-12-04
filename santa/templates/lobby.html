@@ -68,7 +68,9 @@
 <body>
   <div class="bgd">
     <div class="qr-div">
-      <div id="qrcode" class="qr"></div>
+      <a id="qrcodelink" href="#" target="_blank">
+        <div id="qrcode" class="qr"></div>
+      </a>
       <div>
         <span id="addr-span" onclick="generateQR(window.location.origin + '/click/');"></span>
       </div>
@@ -85,10 +87,10 @@
     </div>
     <div class="buttons">
         {% comment %}
-          
+
         <a href="{% url 'click' %}" class="btn btn-primary m-1">Push the Button!</a>
         {% endcomment %}
-      <a href="{% url 'watch' %}" class="btn btn-primary m-1">Watch the Game!</a>
+      <a href="{% url 'watch' %}?gameid=Elves&gameid=Reindeer" class="btn btn-primary m-1">Watch the Game!</a>
       <a href="{% url 'single_play' %}" class="btn btn-primary m-1">Play Solo!</a>
       <a href="{% url 'nav' %}" class="btn btn-primary m-1">Nav</a>
     </div>
@@ -118,7 +120,7 @@
     var sender;
 
     function connect(backoff=100, max=10000) {
-      ws = new WebSocket(ws_scheme+'://' + window.location.host + '/ws/santa/');
+      ws = new WebSocket(ws_scheme+'://' + window.location.host + '/ws/santa/lobby/');
 
       ws.onopen = _ => {
         // periodically poll user data from server
@@ -137,7 +139,7 @@
       ws.onmessage = m => {
         //console.log(m);
         let data = JSON.parse(m.data);
-        let pos = data['position'];
+        let pos = data['beta_avg'];
         let players = data['players'];
         // visual feedback
         document.getElementById('avg_pos').textContent = pos.toFixed(2);
@@ -171,9 +173,10 @@
           height : 450,
         });
       document.getElementById("addr-span").textContent = addr;
+      document.getElementById("qrcodelink").href = addr;
     }
 
-    let addr = "{{ ip }}:{{ port }}/click/";
+    let addr = "{{ ip }}:{{ port }}{% url 'random_game_select' %}";
     if (!addr.startsWith("http"))
       addr = "http://" + addr;
     generateQR(addr);
