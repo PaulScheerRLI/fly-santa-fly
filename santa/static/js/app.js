@@ -18,7 +18,7 @@ const winEvent = new Event("Win");
 
 
 // Gamesettings
-let motion_system = 1;
+let motion_system = 2;
 // accelartion based settings, inertia inside acc_factor
 let acc_factor = 1
 // speed based_settings
