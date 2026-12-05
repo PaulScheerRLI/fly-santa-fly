@@ -58,11 +58,12 @@ def watch_games(request):
     else:
         ip = settings.IP
     context |= {"ip": ip, "port": settings.PORT}
+    context["freq"] = settings.SERVER_FREQ;
     return render(request, "watch_games.html", context)
 
 
-def click(request, gid):
-    context = dict(gid=gid, freq=settings.CLIENT_FREQ)
+def client(request):
+    context = {'gid': request.GET.get('team'), 'freq': settings.CLIENT_FREQ}
     return render(request, "client.html", context)
 
 
@@ -91,9 +92,6 @@ def navigation(request):
     return render(request, "device_orientation.html")
 
 
-players = dict()  # ip -> position [-1, 1]
-
-
 last = None
 from dataclasses import dataclass
 
@@ -109,7 +107,7 @@ games: dict[str, Game] = dict()
 
 def random_game_select(request):
     global games
-    gids = request.GET.getlist("gameid")
+    gids = request.GET.getlist("gameid", ["Elves", "Reindeer"]);
     _games = [games.setdefault(gid, Game(gid, {})) for gid in gids]
 
     min_players = min((len(x.players) for x in _games))
@@ -117,7 +115,7 @@ def random_game_select(request):
         filter(lambda x: len(x.players) <= min_players, _games)
     )
     selected_game = random.choice(games_with_fewest_players)
-    redirect_url = reverse("click", kwargs={"gid": selected_game.id})
+    redirect_url = f"{reverse('client')}?team={selected_game.id}"
     return HttpResponseRedirect(redirect_url)
 
 
@@ -144,16 +142,7 @@ class Consumer(AsyncWebsocketConsumer):
                 self.players_channel_name, self.channel_name
             )
             # player joined: send message to santa
-            await self.channel_layer.group_send(
-                self.santa_channel_name,
-                {
-                    "type": "msg",
-                    "message": {
-                        "players": len(game.players),
-                        "beta_avg": sum(game.players.values()) / len(game.players),
-                    },
-                },
-            )
+            await self.send_player_update()
         await self.accept()
 
     async def disconnect(self, close_code):
@@ -171,18 +160,7 @@ class Consumer(AsyncWebsocketConsumer):
             await self.channel_layer.group_discard(
                 self.players_channel_name, self.channel_name
             )
-            await self.channel_layer.group_send(
-                self.santa_channel_name,
-                {
-                    "type": "msg",
-                    "message": {
-                        "players": len(players),
-                        "beta_avg": (
-                            sum(players.values()) / len(players) if len(players) else 0
-                        ),
-                    },
-                },
-            )
+            await self.send_player_update()
 
     async def receive(self, text_data):
         # receive message from websocket
@@ -191,21 +169,35 @@ class Consumer(AsyncWebsocketConsumer):
         players = self.game.players
         if self.isplayer:
             players[self] = json.loads(text_data)["beta"]
+        else:
+            await self.send_player_update()
 
+    async def send_player_update(self):
+        # message to santa! Be nice and return average player values
         # make sure the values can be summed. Discard other values
-        num_vals = []
-        for x in players:
+        if not self.isplayer and self.id == "lobby":
+            # special case: aggregate values for two rooms
+            game1 = games.setdefault('Elves', Game(id='Elves'))
+            game2 = games.setdefault('Reindeer', Game(id='Reindeer'))
+            players = list(game1.players.values()) + list(game2.players.values())
+        else:
+            # normal case
+            players = self.game.players.values()
+        values = 0;
+        good_values_count = 0
+        for raw_val in players:
             try:
-                num_vals.append(float(x))
-            except:
+                values += float(raw_val)
+                good_values_count += 1
+            except ValueError:
                 pass
         await self.channel_layer.group_send(
             self.santa_channel_name,
             {
                 "type": "msg",
                 "message": {
-                    "players": len(num_vals),
-                    "beta_avg": sum(num_vals) / len(num_vals),
+                    "players": good_values_count,
+                    "beta_avg": values / good_values_count if good_values_count > 0 else 0,
                 },
             },
         )

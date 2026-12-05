@@ -33,6 +33,8 @@
     {% include "./load_game.html" %}
     <script>
     let gamestates = []
+    const FREQ = {{ freq }};
+    const ws_scheme = (window.location.protocol == 'https:') ? 'wss' : 'ws';
     function connect_gamestate(element, gid){
       let gamestate=create_game(element);
       gamestates.push(gamestate)
@@ -40,15 +42,46 @@
       window.addEventListener("start", (event)=>{
         gamestate.switchMode("play");
       })
-      const ws_scheme = (window.location.protocol == 'https:') ? 'wss' : 'ws';
-      const ws = new WebSocket(ws_scheme +'://' + window.location.host + '/ws/santa/'+gid+'/');
-      ws.onclose = e => {console.log("Error: socket closed unexpectedly", e);};
-      ws.onmessage = m => {
-        console.log('message for :'+gid)
-        let data = JSON.parse(m.data)
-        let movedata = data["beta_avg"];
-        gamestate.move_command(+(movedata))
-      };
+
+      let ws;
+      let sender;
+
+      function connect(backoff=100, max=10000) {
+        ws = new WebSocket(ws_scheme+'://' + window.location.host + '/ws/santa/' + gid + '/');
+
+        ws.onopen = _ => {
+          // periodically poll user data from server
+          sender = setInterval(_ => {
+            try {
+              ws.send('');
+            } catch {
+              // sending went wrong: try to reconnect
+              console.error('WS send failed, trying to reconnect');
+              clearInterval(sender);
+              connect();  // resets backoff
+            }
+          }, 1000/FREQ);
+        }
+
+        ws.onmessage = m => {
+          //console.log(m);
+          let data = JSON.parse(m.data);
+          let pos = data['beta_avg'];
+          let players = data['players'];
+          gamestate.move_command(+(pos));
+          // visual feedback
+          document.getElementById('num-players-' + gid).textContent = players + '';
+        }
+
+        ws.onclose = _ => {
+          clearInterval(sender);
+          console.error('WS closed, trying to reconnect after ' + backoff + 'ms');
+          setTimeout(_ => {
+            connect(Math.min(backoff * 2, max));
+          }, backoff);
+        }
+      }
+      connect();
     }
     </script>
     <div style="display: flex;justify-content:space-between;">
@@ -65,7 +98,7 @@
 
     {% for game in games %}
     <div id='canvas-container-{{game}}'>
-      <h1>{{game}}</h1>
+      <h1><span id="num-players-{{game}}">X</span> {{game}}</h1>
       <canvas></canvas>
 
       <script>
@@ -76,7 +109,7 @@
       <div >
       <div>Current Speed: <span id="player1xspeed">0</span></div>
       <div>Current Accel: <span id="player1xaccel">0</span></div>
-      </div>  
+      </div>
       {% endcomment %}
 
       <script>
@@ -114,7 +147,7 @@
       const height = gamestate.ctx.canvas.height;
         if (!last || last.y_pos>height/nr_drawwables) {
           add_top_box(random, gamestate)
-        } 
+        }
       }
       window.requestAnimationFrame(main);
     }
@@ -142,7 +175,9 @@
         Start
       </button>
 
-    <div id='qrcodeid' style="width: 100px;background-color: red; height:200px">x</div>
+    <a id="qrcodelink" href="#" target="_blank">
+      <div id='qrcodeid' style="width: 100px;background-color: red; height:200px">x</div>
+    </a>
     </div>
     <br><br>
 
@@ -154,11 +189,9 @@
     var qrcode = null;
     function generateQR(addr) {
       if (qrcode){
-        console.log('fo')
         qrcode.makeCode(addr);
       }
       else{
-        console.log('bar')
         qrcode = new QRCode(document.getElementById("qrcodeid"), {
           text: addr,
           width : 250,
@@ -167,15 +200,17 @@
       }
     }
 
-    generateQR(window.location.origin+'{% url 'random_game_select'%}?{% for game in games %}gameid={{game}}&{% endfor %}') 
+    let qrcodelink = window.location.origin+'{% url 'random_game_select'%}?{% for game in games %}gameid={{game}}&{% endfor %}';
+    generateQR(qrcodelink);
+    document.getElementById('qrcodelink').href = qrcodelink;
 
     {% comment %}
-      
+
     let addr = "{{ ip }}:{{ port }}{% url 'random_game_select'%}?{% for game in games %}gameid={{game}}&{% endfor %}";
     addr = "{{ ip }}:{{ port }}{% url 'random_game_select'%}?{% for game in games %}gameid={{game}}&{% endfor %}";
     if (!addr.startsWith("http"))
       addr = "https://" + addr;
-    generateQR(addr) 
+    generateQR(addr)
 
     {% endcomment %}
     </script>
