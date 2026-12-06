@@ -163,18 +163,22 @@ async function loadAudio() {
 
 // Play a new independent instance
 let pitchToggle = 0
+let pos = 0
+let pitches = [0, 400, 700]
+let nr_pitches = pitches.length
 function playScore() {
-  const detune = 400
   const source = audioContext.createBufferSource();
+  let base = Math.trunc(pos / nr_pitches) * 1200
+  let used_pos = pos % nr_pitches
+  let detune = (pitches[used_pos]) + base
+  pos += 1
   source.buffer = buffer;
-  source.detune.value = pitchToggle; // cents
-  pitchToggle += detune
-  console.log(pitchToggle)
+  source.detune.value = detune; // cents
 
   source.connect(audioContext.destination);
   source.start();
   source.addEventListener("ended", () => {
-    pitchToggle -= detune
+    pos -= 1
   });
 
 
