@@ -202,13 +202,13 @@ class Gamestate {
     this.player.x_pos += (new_x_speed * this.dt);
     const min_speed = 10
     if (this.player.x_pos > width - this.player.width) {
-      if (Math.abs(this.player.x_speed) > 0.1 * max_speed) {
+      if (Math.abs(this.player.x_speed) > 0.2 * max_speed) {
         window.dispatchEvent(bounceEvent);
       }
       this.player.x_speed = Math.min(-Math.abs(this.player.x_speed) * bounce_factor, -min_speed);
     }
     else if (this.player.x_pos < 0) {
-      if (Math.abs(this.player.x_speed) > 0.1 * max_speed) {
+      if (Math.abs(this.player.x_speed) > 0.2 * max_speed) {
         window.dispatchEvent(bounceEvent);
       }
       this.player.x_speed = Math.max(Math.abs(this.player.x_speed) * bounce_factor, min_speed);
@@ -616,7 +616,7 @@ function add_top_box(x, gamestate) {
   const rx = x
   const ry = 0
   const top = 0
-  let new_box = new Box(rx * w, top - boxHeight, boxWidth, boxHeight);
+  let new_box = new Box(rx * (w - boxWidth), top - boxHeight, boxWidth, boxHeight);
   new_box.images = [gamestate.textureImg];
   gamestate.addDrawable(new_box);
 }
@@ -631,7 +631,7 @@ function generate_random_boxes() {
     const rx = Math.random()
     const ry = Math.random()
     const y_offset = 250
-    let new_box = new Box(rx * w, -y_offset * i - y_offset * ry, boxWidth, boxHeight);
+    let new_box = new Box(rx * (w - boxWidth), -y_offset * i - y_offset * ry, boxWidth, boxHeight);
 
     new_box.images = [gamestate.textureImg];
     gamestate.addDrawable(new_box);
