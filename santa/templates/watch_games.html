@@ -6,6 +6,8 @@
     <title>Fly, Santa, Fly!</title>
 
     <link rel="stylesheet" href="{% static 'css/input.css' %}">
+
+      <script src="//unpkg.com/alpinejs" defer></script>
   <script type="text/javascript" src="{% static '3rdparty/qrcode/qrcode.min.js' %}"></script>
     <style>
       .settings {
@@ -22,6 +24,55 @@
       }
       .settings label { display: contents; }
       .settings input { width: 100%; box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; }
+      .layout {
+        display: grid;
+        grid-template-columns: 250px 1fr;
+        gap: 1em;
+        height: 100vh;
+        padding: 1em;
+        box-sizing: border-box;
+      }
+      .sidebar {
+        display: flex;
+        flex-direction: column;
+        gap: 1em;
+        min-height: 0;
+        overflow-y: auto;
+      }
+      .games {
+        display: flex;
+        justify-content: space-evenly;
+        gap: 1em;
+        min-width: 0;
+        min-height: 0;
+      }
+      .game {
+        flex: 1 1 0;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .game h1 { margin: 0 0 0.25em; }
+      .canvas-wrap {
+        flex: 1;
+        min-height: 0;
+        align-self: stretch;
+        container-type: size;
+        display: grid;
+        place-items: start center;
+      }
+      /* canvas is 500x800 internally (static/js/app.js): scale it to fit, keeping that ratio */
+      .canvas-wrap canvas {
+        display: block;
+        width: min(100cqw, 100cqh * 500 / 800);
+        height: auto;
+      }
+      #startButton { width: 100%; height: 8vh; }
+      #qrcodeid { width: 250px; height: 250px; }
+      #qrcodeid img, #qrcodeid canvas { display: block; }
+      [x-cloak] { display: none !important; }
     </style>
   </head>
   <body>
@@ -84,52 +135,42 @@
       connect();
     }
     </script>
-    <div style="display: flex;justify-content:space-between;">
-      <div class="settings">
-        <label>motion_system <input type="number" name="motion_system" oninput="motion_system = this.valueAsNumber"></label>
-        <label>acc_factor <input type="number" name="acc_factor" oninput="acc_factor = this.valueAsNumber"></label>
-        <label>speed_inertia <input type="number" name="speed_inertia" oninput="speed_inertia = this.valueAsNumber"></label>
-        <label>position_inertia <input type="number" name="position_inertia" oninput="position_inertia = this.valueAsNumber"></label>
-        <label>max_speed <input type="number" name="max_speed" oninput="max_speed = this.valueAsNumber"></label>
-        <label>up_speed <input type="number" name="up_speed" oninput="up_speed = this.valueAsNumber"></label>
-        <label>command_max <input type="number" name="command_max" oninput="command_max = this.valueAsNumber"></label>
-        <label>bounce_factor <input type="number" name="bounce_factor" oninput="bounce_factor = this.valueAsNumber"></label>
-      </div>
+    <div class="layout">
+      <aside class="sidebar">
+        <button id="startButton" onclick="start()">Start</button>
 
-    {% for game in games %}
-    <div id='canvas-container-{{game}}'>
-      <h1><span id="num-players-{{game}}">X</span> {{game}}</h1>
-      <canvas></canvas>
+        <a id="qrcodelink" href="#" target="_blank">
+          <div id="qrcodeid"></div>
+        </a>
 
-      <script>
-      connect_gamestate(document.getElementById("canvas-container-{{game}}"), '{{game}}')
+        <div x-data="{show:false}">
+          <button @click="show=!show">Debug</button>
+          <div x-show="show" x-cloak class="settings">
+            <label>motion_system <input type="number" name="motion_system" oninput="motion_system = this.valueAsNumber"></label>
+            <label>acc_factor <input type="number" name="acc_factor" oninput="acc_factor = this.valueAsNumber"></label>
+            <label>speed_inertia <input type="number" name="speed_inertia" oninput="speed_inertia = this.valueAsNumber"></label>
+            <label>position_inertia <input type="number" name="position_inertia" oninput="position_inertia = this.valueAsNumber"></label>
+            <label>max_speed <input type="number" name="max_speed" oninput="max_speed = this.valueAsNumber"></label>
+            <label>up_speed <input type="number" name="up_speed" oninput="up_speed = this.valueAsNumber"></label>
+            <label>up_speed_max<input type="number" name="up_speed_max" oninput="up_speed_max = this.valueAsNumber"></label>
+            <label>command_max <input type="number" name="command_max" oninput="command_max = this.valueAsNumber"></label>
+            <label>bounce_factor <input type="number" name="bounce_factor" oninput="bounce_factor = this.valueAsNumber"></label>
+            <label>game_duration <input type="number" name="game_duration" oninput="game_duration = this.valueAsNumber"></label>
+          </div>
+        </div>
+      </aside>
 
-      </script>
-      {% comment %}
-      <div >
-      <div>Current Speed: <span id="player1xspeed">0</span></div>
-      <div>Current Accel: <span id="player1xaccel">0</span></div>
-      </div>
-      {% endcomment %}
-
-      <script>
-
-      // let i=1
-      // const step=10
-      // document.addEventListener('move', (event)=>{
-      //   i++;
-      //   if (i % step !=0) return;
-      //   document.getElementById('player1xspeed').innerHTML = (event.detail.player.x_speed).toFixed(2)
-      //   document.getElementById('player1xaccel').innerHTML = (event.detail.x_command).toFixed(2)
-      // })
-      </script>
-
-
-
-    </div>
-
-    {% endfor %}
-
+      <main class="games">
+      {% for game in games %}
+        <div class="game" id='canvas-container-{{game}}'>
+          <h1><span id="num-players-{{game}}">X</span> {{game}}</h1>
+          <div class="canvas-wrap"><canvas></canvas></div>
+          <script>
+          connect_gamestate(document.getElementById("canvas-container-{{game}}"), '{{game}}')
+          </script>
+        </div>
+      {% endfor %}
+      </main>
     </div>
     <script>
 
@@ -170,16 +211,6 @@
     </script>
 
     <!-- Buttons after creating the js which buttons reference -->
-    <div style="min-height:8vh; height:8vh; max-height:8vh;">
-      <button id="startButton" onclick="start()" style="width:45%; height:100%;">
-        Start
-      </button>
-
-    <a id="qrcodelink" href="#" target="_blank">
-      <div id='qrcodeid' style="width: 100px;background-color: red; height:200px">x</div>
-    </a>
-    </div>
-    <br><br>
 
 
     <!-- <input name="levelInput" type="file" id="fileInput" accept=".svg"> -->

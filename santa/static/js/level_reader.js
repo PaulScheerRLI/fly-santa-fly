@@ -10,7 +10,7 @@ fetch('/level1/')
   .catch(error => console.error('Error fetching XML:', error));
 
 
-document.getElementById("fileInput").addEventListener("change", function(event) {
+document.getElementById("fileInput")?.addEventListener("change", function(event) {
   const file = event.target.files[0];
   if (file && file.type === "image/svg+xml") {
     const reader = new FileReader();

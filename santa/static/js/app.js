@@ -16,6 +16,8 @@ const gameOverEvent = new Event("GameOver");
 const deathEvent = new Event("Death");
 const winEvent = new Event("Win");
 
+const bounceEvent = new Event("Bounce");
+const scorePointEvent = new Event("ScorePoint");
 
 // Gamesettings
 let motion_system = 2;
@@ -29,6 +31,8 @@ let position_inertia = 1
 // generic motion setting, also scales the command to max speed in speed mode
 let max_speed = 500;
 let up_speed = 200
+let up_speed_max = 300 // speed at the end of the game
+let game_duration = 100 //s
 let command_max = 1
 let bounce_factor = 1
 
@@ -42,6 +46,8 @@ window.addEventListener('DOMContentLoaded', () => {
   document.querySelector("[name='up_speed']").value = up_speed
   document.querySelector("[name='command_max']").value = command_max
   document.querySelector("[name='bounce_factor']").value = bounce_factor
+  document.querySelector("[name='game_duration']").value = game_duration
+  document.querySelector("[name='up_speed_max']").value = up_speed_max
 }
 )
 
@@ -56,6 +62,7 @@ class Gamestate {
     this.x_command = -5;
     this.playTime = 0;
     this.score = 0;
+    this.up_speed = null;
     this.dt = 1;
     this.debug = true;
     this.background = null;
@@ -122,14 +129,14 @@ class Gamestate {
         let s = this.ctx.canvas.width / this.background.width;
         this.background_y = -this.background.height * s + this.ctx.canvas.height
 
-        generatelevel(this);
+        reset_level(this);
         this.draw(this.ctx);
         this.playTime = -1;
         window.dispatchEvent(startEvent);
         this.currentMode = () => this.drawCountdown();
         break;
       case "play4real":
-        generatelevel(this);
+        reset_level(this);
         this.player.x_speed = 0;
         this.player.y_speed = 0;
         let e = new CustomEvent("StartMove", { detail: this.playTime });
@@ -156,11 +163,11 @@ class Gamestate {
   move() {
     let event = new CustomEvent('move', { detail: this })
     document.dispatchEvent(event)
-    this.background_y += up_speed * this.dt / 16;
+    this.background_y += this.up_speed * this.dt / 16;
     let outside = []
     let i = 0;
     for (const drawable of this.drawables) {
-      drawable.y_pos += up_speed * this.dt;
+      drawable.y_pos += this.up_speed * this.dt;
       // remove all items to  the left of the screen
       if (drawable.x_pos + drawable.width < -100) {
         outside.push(i)
@@ -194,25 +201,32 @@ class Gamestate {
     this.player.x_speed = new_x_speed;
     this.player.x_pos += (new_x_speed * this.dt);
     const min_speed = 10
-    if (this.player.x_pos > width - this.player.width + 5) {
-      console.log('bounced')
+    if (this.player.x_pos > width - this.player.width) {
+      if (Math.abs(this.player.x_speed) > 0.1 * max_speed) {
+        window.dispatchEvent(bounceEvent);
+      }
       this.player.x_speed = Math.min(-Math.abs(this.player.x_speed) * bounce_factor, -min_speed);
     }
     else if (this.player.x_pos < 0) {
+      if (Math.abs(this.player.x_speed) > 0.1 * max_speed) {
+        window.dispatchEvent(bounceEvent);
+      }
       this.player.x_speed = Math.max(Math.abs(this.player.x_speed) * bounce_factor, min_speed);
     }
     // make sure the player does not get lost
-    this.player.x_pos = clamp(0 - this.player.width, this.player.x_pos, width + this.player.width)
+    this.player.x_pos = clamp(0, this.player.x_pos, width - this.player.width)
   }
 
   play() {
-    this.playTime += this.dt;
-    this.draw(this.ctx);
-    this.drawText("Score: " + (this.score).toFixed(0), this.ctx, 50, 50);
-    this.move();
-    if (this.victory != null && this.victory < this.x_pos) {
+    if (this.playTime > game_duration) {
       this.switchMode("victory")
     }
+    this.playTime += this.dt;
+    this.up_speed = up_speed + this.playTime / game_duration * (up_speed_max - up_speed)
+    this.draw(this.ctx);
+    this.drawText("Score: " + (this.score).toFixed(0), this.ctx, 30, 50);
+    this.drawText((game_duration - this.playTime).toFixed(0), this.ctx, 420, 50);
+    this.move();
     this.player.canJump = false;
     // If player collides he can jump again
     this.checkCollision();
@@ -297,6 +311,8 @@ class Gamestate {
       drawable.color = "red"
       drawable.canCollide = false
       this.score++;
+      window.dispatchEvent(scorePointEvent);
+
 
     }
     return false;
@@ -504,13 +520,6 @@ class Player extends Box {
   }
 
 
-  /*
-    move(){
-      this.x_pos =(this.x_pos+ this.x_speed) % canvas.width;
-      this.y_pos = (this.y_pos+ this.y_speed) % canvas.height;
-      this.x_speed = player_speed;
-    }
-  */
 
 }
 
@@ -568,37 +577,16 @@ function deepcopyDrawables(drawables) {
 }
 
 
-function generatelevel(gamestate) {
+function reset_level(gamestate) {
+  this.playTime += 0;
   gamestate.player.y_pos = gamestate.ctx.canvas.height - 100;
   gamestate.player.x_pos = 150;
   gamestate.x_pos = 100;
   gamestate.drawables = [];
-  if (svgDoc == null) {
-    let new_box = new Box(0, 750, 50000, 150)
-    new_box.images = [gamestate.textureImg];
-    gamestate.addDrawable(new_box);
-    for (let i = 1; i < 50; i++) {
-      gamestate.addDrawable(new Text("Jump", i * 600, 500, 40));
-    }
+  gamestate.score = 0;
+  gamestate.up_speed = up_speed;
 
-    let startBox = new Box(100, 100, 100, 100)
-    startBox.images = [gamestate.startScreenImg]
-    startBox.canCollide = false;
-    gamestate.player.x_speed = 0;
-    gamestate.addDrawable(startBox);
-    gamestate.draw(gamestate.ctx)
-
-    let x_mid = gamestate.ctx.canvas.width / 2;
-    let y_mid = gamestate.ctx.canvas.height / 2;
-    let w = gamestate.startScreenImg.width;
-    let h = gamestate.startScreenImg.height;
-    startBox.x_pos = x_mid - w / 2;
-    startBox.y_pos = y_mid - h / 2;
-    startBox.width = w;
-    startBox.height = h;
-
-    return
-  }
+  return
 
   // success screen disabled during dev
   // TODO:ENABLE
