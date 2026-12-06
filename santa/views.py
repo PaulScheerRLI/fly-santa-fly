@@ -63,7 +63,11 @@ def watch_games(request):
 
 
 def client(request):
-    context = {'gid': request.GET.get('team'), 'freq': settings.CLIENT_FREQ}
+    gid = request.GET.get('team', None)
+    if not gid:
+        redirect_url = f"{reverse('random_game_select')}"
+        return HttpResponseRedirect(redirect_url)
+    context = {'gid': gid, 'freq': settings.CLIENT_FREQ}
     return render(request, "client.html", context)
 
 
@@ -105,16 +109,20 @@ class Game:
 games: dict[str, Game] = dict()
 
 
-def random_game_select(request):
+def select_game(gids=None):
     global games
-    gids = request.GET.getlist("gameid", ["Elves", "Reindeer"]);
+    gids = gids or ["Elves", "Reindeer"]
     _games = [games.setdefault(gid, Game(gid, {})) for gid in gids]
-
+    
     min_players = min((len(x.players) for x in _games))
     games_with_fewest_players = list(
         filter(lambda x: len(x.players) <= min_players, _games)
     )
     selected_game = random.choice(games_with_fewest_players)
+    return selected_game
+
+def random_game_select(request):
+    selected_game = select_game(request.GET.getlist("gameid", None))
     redirect_url = f"{reverse('client')}?team={selected_game.id}"
     return HttpResponseRedirect(redirect_url)
 
