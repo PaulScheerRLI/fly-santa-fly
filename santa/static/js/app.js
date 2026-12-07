@@ -30,7 +30,7 @@ let position_inertia = 1
 let max_speed = 500;
 let up_speed = 200
 let up_speed_max = 300 // speed at the end of the game
-let game_duration = 5 //s
+let game_duration = 20 //s
 let command_max = 1
 let bounce_factor = 1
 
@@ -242,12 +242,14 @@ class Gamestate {
     victoryBox.images = [this.startScreenImg]
     this.player.x_speed = 0;
     this.addDrawable(victoryBox);
-    this.draw(this.ctx);
-    this.ctx.font = "48px serif";
-    this.ctx.fillStyle = "white";
-    const text = `Congratulations!                   You gathered ${this.score} gifts`
-    this.breakTextCenter(this.ctx, text, 20, y_mid + 40, x_mid, 5)
-    this.ctx.fillStyle = "beige";
+    this.currentMode = () => {
+      this.draw(this.ctx);
+      this.ctx.font = "48px serif";
+      this.ctx.fillStyle = "white";
+      const text = `Congratulations!                   You gathered ${this.score} gifts`
+      this.breakTextCenter(this.ctx, text, 20, y_mid + 40, x_mid, 5)
+      this.ctx.fillStyle = "beige";
+    }
 
   }
   startmode() {
@@ -257,14 +259,16 @@ class Gamestate {
     let h = this.startScreenImg.height;
     let victoryBox = new Box(0, y_mid - h / 2, w, w)
     victoryBox.images = [this.startScreenImg]
-    this.player.x_speed = 0;
     this.addDrawable(victoryBox);
-    this.draw(this.ctx);
-    this.ctx.font = "48px serif";
-    this.ctx.fillStyle = "white";
-    const text = `Help Santa gather the lost gifts. You have ${game_duration} seconds!`
-    this.breakTextCenter(this.ctx, text, 20, y_mid + 40, x_mid, 5)
-    this.ctx.fillStyle = "beige";
+    this.player.x_speed = 0;
+    this.currentMode = () => {
+      this.draw(this.ctx)
+      this.ctx.font = "48px serif";
+      this.ctx.fillStyle = "white";
+      const text = `Help Santa gather the lost gifts. You have ${game_duration} seconds!`
+      this.breakTextCenter(this.ctx, text, 20, y_mid + 40, x_mid, 5)
+      this.ctx.fillStyle = "beige";
+    }
   }
 
   breakTextCenter(ctx, text, chars, y_start, x_center, gap) {
