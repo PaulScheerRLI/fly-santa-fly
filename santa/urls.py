@@ -3,7 +3,7 @@ from . import views
 
 urlpatterns = [
     path("", views.client, name="client"),
-    path("lobby", views.lobby, name="lobby"),
+    path("lobby/", views.lobby, name="lobby"),
     # pass gameids as queryparam and connect to rooms
     path("watch/", views.watch_games, name="watch"),
     # endpoint to create a new game with set amount of players

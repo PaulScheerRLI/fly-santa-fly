@@ -21,17 +21,22 @@ startScreenImg.src = img_path + "startScreenImg.png"
 
     const bgImage = new Image();
     bgImage.src = img_path+ "bg_vert.png";
-    let images = [];
-    for (let i = 1; i < 5; i++) {
-      const img = new Image(); // Create new img element
-      img.src = img_path + "img" + i + ".png"; // Set source path
-      images.push(img);
+
+    // santa images
+    let santaImages = [];
+    for (let i=1; i<=2; i++) {
+        const img = new Image();
+        img.src = img_path + "fly" + i + ".png";
+        santaImages.push(img);
     }
-    let jumpImg = new Image();
-    jumpImg.src = img_path + "jump.png";
-    
-    let textureImg = new Image();
-    textureImg.src = img_path + "texture.png"
+
+    // item images
+    itemImages = [];
+    for (itemType of ["battery", "heat_storage", "hydrogen", "power", "sun", "wind"]) {
+        const img = new Image();
+        img.src = img_path + "item_" + itemType + ".png";
+        itemImages.push(img);
+    }
 
     let victoryImg = new Image();
     victoryImg.src = img_path + "victory.PNG"

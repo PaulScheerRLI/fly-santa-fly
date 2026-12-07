@@ -67,7 +67,7 @@ class Gamestate {
     this.debug = true;
     this.background = null;
     this.background_y = 0;
-    this.textureImg = null;
+    this.itemImages = null;
     this.victory = null;
     this.victoryScreenImg = null;
     this.gameoverScreenImg = null;
@@ -505,22 +505,17 @@ class Player extends Box {
   }
 
   draw(canvasContext) {
-    if (this.canJump) {
-      canvasContext.drawImage(this.images[Math.floor(this.i)], this.x_pos, this.y_pos, this.width, this.height);
-      // assume that images show two steps -> x width of movement// assume for 60fps
-      this.i = (this.i + (this.x_speed * (1 / 60) * this.images.length) / (1.5 * this.width)) % (this.images.length);
-
-      return;
-    }
-    var jump = this.images[0];
-    if (this.jumpImg != null) {
-      jump = this.jumpImg;
-    }
-    canvasContext.drawImage(jump, this.x_pos, this.y_pos, this.width, this.height);
+    canvasContext.save();
+    // move origin to sprite center
+    canvasContext.translate(this.x_pos + this.width / 2, this.y_pos + this.height / 2);
+    // rotate sprite depending on horizontal speed
+    let angle = Math.min(Math.max(this.x_speed, -400), 400) / 400 * Math.PI / 2;  // -400 -> -90°, 0->0, +400 -> +90°
+    canvasContext.rotate(angle);
+    canvasContext.drawImage(this.images[Math.floor(this.i)], -this.width/2, -this.height/2, this.width, this.height);
+    canvasContext.restore();  // reset rotation and origin
+    // assume that images show two steps -> x width of movement// assume for 60fps
+    this.i = (this.i + (this.y_pos * (1 / 60) * this.images.length) / (1.5 * this.width)) % (this.images.length);
   }
-
-
-
 }
 
 function leftTurn(vector) {
@@ -617,11 +612,13 @@ function add_top_box(x, gamestate) {
   const ry = 0
   const top = 0
   let new_box = new Box(rx * w, top - boxHeight, boxWidth, boxHeight);
-  new_box.images = [gamestate.textureImg];
+  box_img_idx = Math.floor(Math.random() * gamestate.itemImages.length);
+  new_box.images = [gamestate.itemImages[box_img_idx]];
   gamestate.addDrawable(new_box);
 }
 
 function generate_random_boxes() {
+  // not used?
   const boxFraction = 10
   const w = gamestate.ctx.canvas.width
   const h = gamestate.ctx.canvas.height
@@ -633,7 +630,7 @@ function generate_random_boxes() {
     const y_offset = 250
     let new_box = new Box(rx * w, -y_offset * i - y_offset * ry, boxWidth, boxHeight);
 
-    new_box.images = [gamestate.textureImg];
+    new_box.images = [gamestate.itemImages[0]];
     gamestate.addDrawable(new_box);
   }
 }
