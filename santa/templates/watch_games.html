@@ -158,6 +158,7 @@
             <label>game_duration <input type="number" name="game_duration" oninput="game_duration = this.valueAsNumber"></label>
           </div>
         </div>
+        <a href="{% url "lobby" %}" >Zur Lobby</a>
       </aside>
 
       <main class="games">
@@ -177,7 +178,10 @@
     let random=0
     let lastRenderTime = 0;
     function main(currentTime) {
+      if (gamestates.length ==0) return;
       random = Math.random()
+      let imageChoice = Math.floor(gamestates[0].gifts.length * Math.random())
+      let sizeDelta = Math.random()*2-1
       for (const gamestate of gamestates) {
       gamestate.set_dt((currentTime - lastRenderTime) / 1000);
       lastRenderTime = currentTime;
@@ -187,7 +191,8 @@
       const last = gamestate.drawables[l]
       const height = gamestate.ctx.canvas.height;
         if (!last || last.y_pos>height/nr_drawwables) {
-          add_top_box(random, gamestate)
+
+          add_top_box(random, gamestate,sizeDelta, imageChoice)
         }
       }
       window.requestAnimationFrame(main);
@@ -196,12 +201,14 @@
 
     function start(){
       for (const gamestate of gamestates){
-        console.log('play')
         gamestate.switchMode("play");
       }
     }
     window.onload = function(){
-      start()
+
+      for (const gamestate of gamestates){
+        gamestate.switchMode("startscreen");
+      }
       requestAnimationFrame(main);
     }
 

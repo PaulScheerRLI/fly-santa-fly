@@ -21,18 +21,30 @@ startScreenImg.src = img_path + "startScreenImg.png"
 
     const bgImage = new Image();
     bgImage.src = img_path+ "bg_vert.png";
-    let images = [];
-    for (let i = 1; i < 5; i++) {
-      const img = new Image(); // Create new img element
-      img.src = img_path + "img" + i + ".png"; // Set source path
-      images.push(img);
+    let playerImages = new Object();
+    for (type of ["left_slight", "left_strong", "straight", "right_strong", "right_slight"]){
+      playerImages[type]= [];
+      for (let i = 1; i <= 3; i++) {
+        const img = new Image(); // Create new img element
+        img.src = img_path + "Flugtaxi/santa_taxi_"+type+"_"+ i + ".png"; // Set source path
+        playerImages[type].push(img);
+      }
     }
     let jumpImg = new Image();
     jumpImg.src = img_path + "jump.png";
-    
+
     let textureImg = new Image();
     textureImg.src = img_path + "texture.png"
 
     let victoryImg = new Image();
     victoryImg.src = img_path + "victory.PNG"
+
+
+    let gifts = []
+    for (color of ["red", "blue", "green"]){
+      let image = new Image();
+      image.src = img_path + `gifts/item_gift_${color}.png`
+      console.log(image)
+      gifts.push(image)
+    }
   </script>

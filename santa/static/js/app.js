@@ -1,5 +1,4 @@
 // Dont allow double jump DONE
-// GameOver Done
 // Score Top left Done
 // Some Level Design Done
 // Player stationary DONE
@@ -12,13 +11,12 @@
 const width = 500;
 const height = 800;
 const startEvent = new Event("StartGame");
-const gameOverEvent = new Event("GameOver");
-const deathEvent = new Event("Death");
 const winEvent = new Event("Win");
 
 const bounceEvent = new Event("Bounce");
 const scorePointEvent = new Event("ScorePoint");
 
+const startMode = new Event("startMode");
 // Gamesettings
 let motion_system = 2;
 // accelartion based settings, inertia inside acc_factor
@@ -32,7 +30,7 @@ let position_inertia = 1
 let max_speed = 500;
 let up_speed = 200
 let up_speed_max = 300 // speed at the end of the game
-let game_duration = 100 //s
+let game_duration = 5 //s
 let command_max = 1
 let bounce_factor = 1
 
@@ -68,6 +66,7 @@ class Gamestate {
     this.background = null;
     this.background_y = 0;
     this.textureImg = null;
+    this.gifts = [];
     this.victory = null;
     this.victoryScreenImg = null;
     this.gameoverScreenImg = null;
@@ -110,15 +109,8 @@ class Gamestate {
   switchMode(mode) {
     switch (mode) {
       case "startscreen":
-        this.draw(this.ctx);
-        this.player.x_pos = 0;
-        this.player.y_pos = 0;
-        this.player.x_speed = 150;
-        this.player.y_speed = 10;
-        this.currentMode = this.play;
-
-        this.drawText = (_, __) => void 0;
-        this.drawables.push;
+        window.dispatchEvent(startMode);
+        this.currentMode = this.startmode;
         break;
       case "play":
         this.player.x_speed = 0;
@@ -143,10 +135,6 @@ class Gamestate {
         window.dispatchEvent(e);
         this.drawText = drawText;
         this.currentMode = this.play;
-        break;
-      case "gameover":
-        window.dispatchEvent(gameOverEvent);
-        this.currentMode = this.gameovermode;
         break;
       case "victory":
         window.dispatchEvent(winEvent);
@@ -227,7 +215,6 @@ class Gamestate {
     this.drawText("Score: " + (this.score).toFixed(0), this.ctx, 30, 50);
     this.drawText((game_duration - this.playTime).toFixed(0), this.ctx, 420, 50);
     this.move();
-    this.player.canJump = false;
     // If player collides he can jump again
     this.checkCollision();
     if (this.player.shouldJump) {
@@ -249,33 +236,55 @@ class Gamestate {
 
     let x_mid = this.ctx.canvas.width / 2;
     let y_mid = this.ctx.canvas.height / 2;
-    let w = this.victoryScreenImg.width;
-    let h = this.victoryScreenImg.height;
+    let w = this.startScreenImg.width;
+    let h = this.startScreenImg.height;
     let victoryBox = new Box(x_mid - w / 2, y_mid - h / 2, w, h)
-    victoryBox.images = [this.victoryScreenImg]
+    victoryBox.images = [this.startScreenImg]
     this.player.x_speed = 0;
     this.addDrawable(victoryBox);
     this.draw(this.ctx);
+    this.ctx.font = "48px serif";
+    this.ctx.fillStyle = "white";
+    const text = `Congratulations!                   You gathered ${this.score} gifts`
+    this.breakTextCenter(this.ctx, text, 20, y_mid + 40, x_mid, 5)
+    this.ctx.fillStyle = "beige";
 
   }
-  gameovermode() {
-
-    this.x_pos = 0;
-    this.background_y = 0;
+  startmode() {
+    let x_mid = this.ctx.canvas.width / 2;
+    let y_mid = this.ctx.canvas.height / 2;
+    let w = this.startScreenImg.width;
+    let h = this.startScreenImg.height;
+    let victoryBox = new Box(0, y_mid - h / 2, w, w)
+    victoryBox.images = [this.startScreenImg]
     this.player.x_speed = 0;
-    let score = (this.score).toFixed(0);
+    this.addDrawable(victoryBox);
     this.draw(this.ctx);
-
-    let x_mid = gamestate.ctx.canvas.width / 2;
-    let y_mid = gamestate.ctx.canvas.height / 2;
-    let w = gamestate.gameoverScreenImg.width;
-    let h = gamestate.gameoverScreenImg.height;
-    let newBox = new Box(x_mid - w / 2, y_mid - h / 2, w, h)
-    newBox.images = [gamestate.gameoverScreenImg]
-    gamestate.player.x_speed = 0;
-    gamestate.addDrawable(newBox);
-    this.ctx.fillText("Score: " + score, 100, 350);
+    this.ctx.font = "48px serif";
+    this.ctx.fillStyle = "white";
+    const text = `Help Santa gather the lost gifts. You have ${game_duration} seconds!`
+    this.breakTextCenter(this.ctx, text, 20, y_mid + 40, x_mid, 5)
     this.ctx.fillStyle = "beige";
+  }
+
+  breakTextCenter(ctx, text, chars, y_start, x_center, gap) {
+    let i = 0
+    let delta = 0
+    let gap_ = gap ?? 0
+    while (i < text.length - 1) {
+      //find first whitespace after chars
+      const sub = text.substring(i + chars)
+      const found = sub.search(/\s/)
+      const index = found > -1 ? found + 1 : text.length
+      const foundIndex = i + chars + index
+      const line = text.substring(i, foundIndex).trim()
+      i = foundIndex
+      const metrics = this.ctx.measureText(line);
+      const width = metrics.width;
+      const height = metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent;
+      ctx.fillText(line, x_center - width / 2, y_start + delta + gap);
+      delta += height + gap
+    }
   }
 
   draw(canvasContext) {
@@ -308,7 +317,8 @@ class Gamestate {
         continue;
       }
       drawable.images = null;
-      drawable.color = "red"
+      // make transparent
+      drawable.color = "#00000015"
       drawable.canCollide = false
       this.score++;
       window.dispatchEvent(scorePointEvent);
@@ -498,25 +508,32 @@ class Player extends Box {
     this.y_speed = 0;
     this.x_speed = 0;
     this.images = null;
-    this.jumpImg = null;
-    this.canJump = false;
-    this.lifes = 3;
+    // imagenr for animation
     this.i = 0;
   }
 
   draw(canvasContext) {
-    if (this.canJump) {
-      canvasContext.drawImage(this.images[Math.floor(this.i)], this.x_pos, this.y_pos, this.width, this.height);
-      // assume that images show two steps -> x width of movement// assume for 60fps
-      this.i = (this.i + (this.x_speed * (1 / 60) * this.images.length) / (1.5 * this.width)) % (this.images.length);
+    this.i++;
+    let ratio = this.x_speed / max_speed // -1 ...+1
+    let type
+    if (ratio < -0.5) {
+      type = "left_strong"
 
-      return;
+    } else if (ratio < -0.1) {
+
+      type = "left_slight"
+    } else if (ratio > 0.5) {
+
+      type = "right_strong"
+    } else if (ratio > 0.1) {
+
+      type = "right_slight"
+    } else {
+      type = "straight"
     }
-    var jump = this.images[0];
-    if (this.jumpImg != null) {
-      jump = this.jumpImg;
-    }
-    canvasContext.drawImage(jump, this.x_pos, this.y_pos, this.width, this.height);
+    let images = this.images[type]
+    let image = images[this.i % images.length]
+    canvasContext.drawImage(image, this.x_pos, this.y_pos, this.width, this.height);
   }
 
 
@@ -579,7 +596,7 @@ function deepcopyDrawables(drawables) {
 
 function reset_level(gamestate) {
   this.playTime += 0;
-  gamestate.player.y_pos = gamestate.ctx.canvas.height - 100;
+  gamestate.player.y_pos = gamestate.ctx.canvas.height - 180;
   gamestate.player.x_pos = 150;
   gamestate.x_pos = 100;
   gamestate.drawables = [];
@@ -607,17 +624,19 @@ function reset_level(gamestate) {
   //
 }
 
-function add_top_box(x, gamestate) {
+function add_top_box(x, gamestate, sizeDelta, i) {
   const boxFraction = 10
   const w = gamestate.ctx.canvas.width
   const h = gamestate.ctx.canvas.height
-  const boxWidth = w / boxFraction
-  const boxHeight = h / boxFraction
+  const boxWidth = w / (boxFraction + (sizeDelta))
+  // simple square gifts
+  const boxHeight = boxWidth;
   const rx = x
   const ry = 0
   const top = 0
   let new_box = new Box(rx * (w - boxWidth), top - boxHeight, boxWidth, boxHeight);
-  new_box.images = [gamestate.textureImg];
+  let random_texture = gamestate.gifts[i]
+  new_box.images = [random_texture];
   gamestate.addDrawable(new_box);
 }
 

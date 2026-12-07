@@ -9,16 +9,18 @@ function create_game(element){
     ctx.canvas.height = height;
 
     gamestate = new Gamestate(ctx);
-    let player = new Player(100, 200, 50, 80);
-    player.images = images;
+    let player = new Player(200, 200, 150, 150);
+    player.images = playerImages;
     player.jumpImg = jumpImg;
 
     gamestate.background = bgImage;
     gamestate.textureImg = textureImg;
+    gamestate.gifts = gifts;
+    gamestate.start_end_img = startScreenImg;
     gamestate.victoryScreenImg = victoryScreenImg;
     gamestate.startScreenImg = startScreenImg;
     gamestate.gameoverScreenImg = gameoverScreenImg;
-	gamestate.addDrawable(player);
+    gamestate.addDrawable(player);
     ctx.fillStyle = "beige";
     gamestate.ctx = ctx;
     reset_level(gamestate);
