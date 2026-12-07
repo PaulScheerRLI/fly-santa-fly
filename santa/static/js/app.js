@@ -65,12 +65,12 @@ class Gamestate {
     this.debug = true;
     this.background = null;
     this.background_y = 0;
-    this.textureImg = null;
     this.gifts = [];
     this.victory = null;
     this.victoryScreenImg = null;
     this.gameoverScreenImg = null;
     this.startScreenImg = null;
+    this.lastDraw = null;
   }
 
   move_command(num) {
@@ -209,6 +209,13 @@ class Gamestate {
     if (this.playTime > game_duration) {
       this.switchMode("victory")
     }
+    // let now = performance.now();
+    // this.dt = (now - this.lastDraw ?? now) / 1000;
+    // this.lastDraw = performance.now();
+    // console.log(1 / this.dt);
+
+
+
     this.playTime += this.dt;
     this.up_speed = up_speed + this.playTime / game_duration * (up_speed_max - up_speed)
     this.draw(this.ctx);
@@ -517,31 +524,17 @@ class Player extends Box {
   }
 
   draw(canvasContext) {
-    this.i++;
-    let ratio = this.x_speed / max_speed // -1 ...+1
-    let type
-    if (ratio < -0.5) {
-      type = "left_strong"
-
-    } else if (ratio < -0.1) {
-
-      type = "left_slight"
-    } else if (ratio > 0.5) {
-
-      type = "right_strong"
-    } else if (ratio > 0.1) {
-
-      type = "right_slight"
-    } else {
-      type = "straight"
-    }
-    let images = this.images[type]
-    let image = images[this.i % images.length]
-    canvasContext.drawImage(image, this.x_pos, this.y_pos, this.width, this.height);
+    canvasContext.save();
+    // move origin to sprite center
+    canvasContext.translate(this.x_pos + this.width / 2, this.y_pos + this.height / 2);
+    // rotate sprite depending on horizontal speed. 
+    let angle = Math.min(Math.max(this.x_speed, -max_speed), max_speed) / max_speed * Math.PI / 2 * 0.9;  // -max_speed -> -90°, 0->0, +max_speed -> +90°, only 90% of 90° since the player is always moving upward
+    canvasContext.rotate(angle);
+    canvasContext.drawImage(this.images[Math.floor(this.i)], -this.width / 2, -this.height / 2, this.width, this.height);
+    canvasContext.restore();  // reset rotation and origin
+    // assume 30 fps, 10 rotations per second
+    this.i = (this.i + 10 / 30) % (this.images.length);
   }
-
-
-
 }
 
 function leftTurn(vector) {
@@ -645,6 +638,7 @@ function add_top_box(x, gamestate, sizeDelta, i) {
 }
 
 function generate_random_boxes() {
+  // not used?
   const boxFraction = 10
   const w = gamestate.ctx.canvas.width
   const h = gamestate.ctx.canvas.height
@@ -656,7 +650,7 @@ function generate_random_boxes() {
     const y_offset = 250
     let new_box = new Box(rx * (w - boxWidth), -y_offset * i - y_offset * ry, boxWidth, boxHeight);
 
-    new_box.images = [gamestate.textureImg];
+    new_box.images = [gamestate.itemImages[0]];
     gamestate.addDrawable(new_box);
   }
 }

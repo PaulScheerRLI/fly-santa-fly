@@ -21,20 +21,22 @@ startScreenImg.src = img_path + "startScreenImg.png"
 
     const bgImage = new Image();
     bgImage.src = img_path+ "bg_vert.png";
-    let playerImages = new Object();
-    for (type of ["left_slight", "left_strong", "straight", "right_strong", "right_slight"]){
-      playerImages[type]= [];
-      for (let i = 1; i <= 3; i++) {
-        const img = new Image(); // Create new img element
-        img.src = img_path + "Flugtaxi/santa_taxi_"+type+"_"+ i + ".png"; // Set source path
-        playerImages[type].push(img);
-      }
-    }
-    let jumpImg = new Image();
-    jumpImg.src = img_path + "jump.png";
 
-    let textureImg = new Image();
-    textureImg.src = img_path + "texture.png"
+    // santa images
+    let santaImages = [];
+    for (let i=1; i<=2; i++) {
+        const img = new Image();
+        img.src = img_path + "fly" + i + ".png";
+        santaImages.push(img);
+    }
+
+    // item images
+    itemImages = [];
+    for (itemType of ["battery", "heat_storage", "hydrogen", "power", "sun", "wind"]) {
+        const img = new Image();
+        img.src = img_path + "item_" + itemType + ".png";
+        itemImages.push(img);
+    }
 
     let victoryImg = new Image();
     victoryImg.src = img_path + "victory.PNG"

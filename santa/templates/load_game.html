@@ -10,11 +10,9 @@ function create_game(element){
 
     gamestate = new Gamestate(ctx);
     let player = new Player(200, 200, 150, 150);
-    player.images = playerImages;
-    player.jumpImg = jumpImg;
+    player.images = santaImages;
 
     gamestate.background = bgImage;
-    gamestate.textureImg = textureImg;
     gamestate.gifts = gifts;
     gamestate.start_end_img = startScreenImg;
     gamestate.victoryScreenImg = victoryScreenImg;
