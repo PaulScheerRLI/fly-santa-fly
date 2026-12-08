@@ -33,7 +33,17 @@
       left:50vw;
       height:10vh;
       width:10vh;
-      border-radius:0%"
+      border-radius:0%;
+    }
+    .perm-btn {
+      display: none;
+      margin: 1em auto;
+      padding: 0.6em 1.2em;
+      font-size: 1.1em;
+      color: #fff;
+      background: #082954;
+      border: none;
+      border-radius: 0.4em;
     }
   </style>
 </head>
@@ -43,6 +53,7 @@
       <div class="center-col">
         <h1>Team {{ gid }}</h1>
         <span>Move your screen or drag the present to steer RLI Claus</span>
+        <button id="perm-btn" class="perm-btn">Enable motion control</button>
         <span id="debug"></span>
       </div>
     </div>
@@ -62,8 +73,7 @@
     var pos = 0;  // y position on screen, [-1, 1]
     var y_f = 0;  // LPF filtered angle
 
-    if (window.DeviceOrientationEvent) {
-      window.addEventListener("deviceorientation", event => {
+    function handleOrientation(event) {
         let y = event.beta;
         if (!y)  // does device send useful information?
           return;
@@ -79,7 +89,33 @@
         obj.style.left = ((pos + 1) / 2) * 85 + 5 + 'vw';  // [-1,1] -> [5,90]
         obj.style.rotate = (360 * pos) + 'deg';
         //debug.textContent = event.beta.toFixed(3) + ' | ' + y.toFixed(3) + ' | ' + pos.toFixed(3) + ' | ' + obj.style.left;
-      }, true);
+    }
+
+    if (window.DeviceOrientationEvent) {
+      if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+        // iOS 13+: access must be requested from a user gesture
+        const permBtn = document.getElementById('perm-btn');
+        permBtn.style.display = 'inline-block';
+        permBtn.onclick = _ => {
+          DeviceOrientationEvent.requestPermission()
+            .then(state => {
+              if (state === 'granted') {
+                window.addEventListener('deviceorientation', handleOrientation, true);
+                permBtn.style.display = 'none';
+              } else {
+                permBtn.textContent = 'Motion access denied - drag the present instead';
+                permBtn.disabled = true;
+              }
+            })
+            .catch(err => {
+              console.error('Device orientation permission failed', err);
+              permBtn.textContent = 'Motion access unavailable - drag the present instead';
+              permBtn.disabled = true;
+            });
+        };
+      } else {
+        window.addEventListener('deviceorientation', handleOrientation, true);
+      }
     }
 
     // fallback: drag obj directly

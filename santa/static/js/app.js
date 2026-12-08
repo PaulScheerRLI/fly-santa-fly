@@ -8,7 +8,7 @@
 // DeltaTime DOne
 
 // px per second per second
-const width = 500;
+const width = 700;
 const height = 800;
 const startEvent = new Event("StartGame");
 const winEvent = new Event("Win");
@@ -226,11 +226,7 @@ class Gamestate {
     else
       this.drawText(remaining_time.toFixed(0), this.ctx, 420, 50, "red");
     this.move();
-    // If player collides he can jump again
     this.checkCollision();
-    if (this.player.shouldJump) {
-      this.player.jump();
-    }
     // cleanup of stale drawables
     let arr = this.drawables
     for (let i = arr.length - 1; i >= 0; i--) {
@@ -247,9 +243,9 @@ class Gamestate {
 
     let x_mid = this.ctx.canvas.width / 2;
     let y_mid = this.ctx.canvas.height / 2;
-    let w = this.startScreenImg.width;
-    let h = this.startScreenImg.height;
-    let victoryBox = new Box(x_mid - w / 2, y_mid - h / 2, w, h)
+    let w = this.ctx.canvas.width * 0.8;
+    let h = this.ctx.canvas.height;
+    let victoryBox = new Box(0 + 20, 0 + 20, w, w)
     victoryBox.images = [this.startScreenImg]
     this.player.x_speed = 0;
     this.addDrawable(victoryBox);
@@ -258,17 +254,18 @@ class Gamestate {
       this.ctx.font = "48px serif";
       this.ctx.fillStyle = "white";
       const text = `Congratulations!                   You gathered ${this.score} gifts`
-      this.breakTextCenter(this.ctx, text, 20, y_mid + 40, x_mid, 5)
+      this.breakTextCenter(this.ctx, text, 20, y_mid + 60, x_mid, 5)
       this.ctx.fillStyle = "beige";
     }
 
   }
   startmode() {
     let x_mid = this.ctx.canvas.width / 2;
-    let y_mid = 2*this.ctx.canvas.height / 5;
-    let w = this.startScreenImg.width;
+    let y_mid = 2 * this.ctx.canvas.height / 5;
+    let w = this.ctx.canvas.width * 0.7;
     let h = this.startScreenImg.height;
-    let victoryBox = new Box(0, y_mid - h / 2, w, w)
+    let d = (this.ctx.canvas.width - w) / 2
+    let victoryBox = new Box(d, 0, w, w)
     victoryBox.images = [this.startScreenImg]
     this.addDrawable(victoryBox);
     this.player.x_speed = 0;
@@ -278,7 +275,7 @@ class Gamestate {
       this.ctx.font = "48px serif";
       this.ctx.fillStyle = "white";
       const text = `Help Santa gather the lost gifts. You have ${game_duration} seconds!`
-      this.breakTextCenter(this.ctx, text, 20, y_mid + 40, x_mid, 5)
+      this.breakTextCenter(this.ctx, text, 20, y_mid, x_mid, 5)
       this.ctx.fillStyle = "beige";
       this.move();
     }
@@ -349,7 +346,7 @@ class Gamestate {
 
 
 
-function drawText(text, canvasContext, x, y, color="black") {
+function drawText(text, canvasContext, x, y, color = "black") {
   canvasContext.font = "48px serif";
   canvasContext.fillStyle = color;
   canvasContext.fillText(text, x, y);
@@ -628,7 +625,7 @@ function reset_level(gamestate) {
 }
 
 function add_top_box(x, gamestate, sizeDelta, i) {
-  const boxFraction = 10
+  const boxFraction = 14
   const w = gamestate.ctx.canvas.width
   const h = gamestate.ctx.canvas.height
   const boxWidth = w / (boxFraction + (sizeDelta))

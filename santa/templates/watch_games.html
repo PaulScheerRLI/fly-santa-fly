@@ -27,7 +27,7 @@
       html, body { margin: 0; height: 100%; }
       .layout {
         display: grid;
-        grid-template-columns: 250px 1fr;
+        grid-template-columns: auto 1fr;
         gap: 1em;
         height: 100vh;
         padding: 1em;
@@ -66,7 +66,7 @@
       /* canvas is 500x800 internally (static/js/app.js): scale it to fit, keeping that ratio */
       .canvas-wrap canvas {
         display: block;
-        width: min(100cqw, 100cqh * 500 / 800);
+        width: min(100cqw, 100cqh * 700 / 800);
         height: auto;
       }
       #startButton { width: 100%; height: 8vh; }
@@ -135,9 +135,13 @@
       connect();
     }
     </script>
-    <div class="layout">
-      <aside class="sidebar">
-        <button id="startButton" onclick="start()">Start</button>
+    <div class="layout" x-data="{showAside:true}">
+      <div>
+
+      <button @click="showAside=!showAside">Show Aside</button>
+        <br>
+      <button id="startButton" onclick="start()">Start</button>
+      <aside x-show="showAside" class="sidebar">
 
         <a id="qrcodelink" href="#" target="_blank">
           <div id="qrcodeid"></div>
@@ -160,6 +164,7 @@
         </div>
         <a href="{% url "lobby" %}" >Zur Lobby</a>
       </aside>
+      </div>
 
       <main class="games">
       {% for game in games %}

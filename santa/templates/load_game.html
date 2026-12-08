@@ -13,7 +13,7 @@ function create_game(element){
     player.images = santaImages;
 
     gamestate.background = bgImage;
-    gamestate.gifts = gifts;
+    gamestate.gifts = gifts.concat(itemImages)
     gamestate.start_end_img = startScreenImg;
     gamestate.victoryScreenImg = victoryScreenImg;
     gamestate.startScreenImg = startScreenImg;
