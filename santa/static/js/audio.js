@@ -1,5 +1,6 @@
 const audioContext = new AudioContext();
 const musicElement = document.getElementById("music");
+musicElement.volume = 0.2;
 // pass it into the audio context
 var track = audioContext.createMediaElementSource(musicElement);
 track.connect(audioContext.destination);
@@ -71,7 +72,7 @@ addEventListener(
     const instance = bounceElement.cloneNode()
     instance.pause();
     instance.currentTime = 0;
-    musicElement.volume = 0.9;
+    //musicElement.volume = 0.9;
     instance.play();
   }
 );
@@ -109,7 +110,7 @@ addEventListener(
     }
     jumpElement.pause();
     jumpElement.currentTime = 0;
-    musicElement.volume = 0.9;
+    //musicElement.volume = 0.9;
     jumpElement.play();
 
   }
@@ -118,7 +119,7 @@ addEventListener(
 jumpElement.addEventListener(
   "ended",
   () => {
-    musicElement.volume = 1;
+    //musicElement.volume = 1;
   },
   false,
 );
