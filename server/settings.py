@@ -31,7 +31,9 @@ SECURE_SSL_REDIRECT = False
 # See https://docs.djangoproject.com/en/4.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = "django-insecure-z&j#+^uxc#(cwotgl*h7k46c$lhm46m=*gidjvm3+=39&_e(+m"
+SECRET_KEY = env.str("SECRET_KEY")
+if SECRET_KEY is None:
+    raise ValueError()
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = env.bool("DEBUG", default=True)
