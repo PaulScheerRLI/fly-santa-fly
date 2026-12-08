@@ -175,29 +175,27 @@
     </div>
     <script>
 
-    let random=0
+    let random=0;
     let lastRenderTime = 0;
     function main(currentTime) {
       if (gamestates.length ==0) return;
-      random = Math.random()
-      let imageChoice = Math.floor(gamestates[0].gifts.length * Math.random())
-      let sizeDelta = Math.random()*2-1
+      let random = Math.random();
+      let imageChoice = Math.floor(gamestates[0].gifts.length * random);
+      let sizeDelta = random * 2 - 1;
       for (const gamestate of gamestates) {
-      gamestate.set_dt((currentTime - lastRenderTime) / 1000);
-      lastRenderTime = currentTime;
-      gamestate.currentMode();
-      const nr_drawwables = 4
-      const l = gamestate.drawables.length-1
-      const last = gamestate.drawables[l]
-      const height = gamestate.ctx.canvas.height;
-        if (!last || last.y_pos>height/nr_drawwables) {
-
-          add_top_box(random, gamestate,sizeDelta, imageChoice)
+        gamestate.set_dt((currentTime - lastRenderTime) / 1000);
+        lastRenderTime = currentTime;
+        gamestate.currentMode();
+        const nr_drawables = 4;
+        const l = gamestate.drawables.length-1;
+        const last = gamestate.drawables[l];
+        const height = gamestate.ctx.canvas.height;
+        if (!last || last.y_pos>height/nr_drawables) {
+          add_top_box(random, gamestate,sizeDelta, imageChoice);
         }
       }
       window.requestAnimationFrame(main);
     }
-
 
     function start(){
       for (const gamestate of gamestates){
@@ -205,15 +203,11 @@
       }
     }
     window.onload = function(){
-
       for (const gamestate of gamestates){
         gamestate.switchMode("startscreen");
       }
       requestAnimationFrame(main);
     }
-
-
-
 
     </script>
 

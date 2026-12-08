@@ -20,19 +20,19 @@ const startMode = new Event("startMode");
 // Gamesettings
 let motion_system = 2;
 // accelartion based settings, inertia inside acc_factor
-let acc_factor = 1
+let acc_factor = 1;
 // speed based_settings
 //speed inertia determines how fast target_speed is reached
-let speed_inertia = 20
+let speed_inertia = 20;
 // position_based setting
-let position_inertia = 1
+let position_inertia = 1;
 // generic motion setting, also scales the command to max speed in speed mode
 let max_speed = 500;
-let up_speed = 200
-let up_speed_max = 300 // speed at the end of the game
-let game_duration = 20 //s
-let command_max = 1
-let bounce_factor = 1
+let up_speed = 200;
+let up_speed_max = 300; // speed at the end of the game
+let game_duration = 20; //s
+let command_max = 1;
+let bounce_factor = 1;
 
 
 window.addEventListener('DOMContentLoaded', () => {
@@ -220,7 +220,11 @@ class Gamestate {
     this.up_speed = up_speed + this.playTime / game_duration * (up_speed_max - up_speed)
     this.draw(this.ctx);
     this.drawText("Score: " + (this.score).toFixed(0), this.ctx, 30, 50);
-    this.drawText((game_duration - this.playTime).toFixed(0), this.ctx, 420, 50);
+    let remaining_time = game_duration - this.playTime;
+    if (remaining_time > 10)
+      this.drawText(remaining_time.toFixed(0), this.ctx, 420, 50);
+    else
+      this.drawText(remaining_time.toFixed(0), this.ctx, 420, 50, "red");
     this.move();
     // If player collides he can jump again
     this.checkCollision();
@@ -261,13 +265,14 @@ class Gamestate {
   }
   startmode() {
     let x_mid = this.ctx.canvas.width / 2;
-    let y_mid = this.ctx.canvas.height / 2;
+    let y_mid = 2*this.ctx.canvas.height / 5;
     let w = this.startScreenImg.width;
     let h = this.startScreenImg.height;
     let victoryBox = new Box(0, y_mid - h / 2, w, w)
     victoryBox.images = [this.startScreenImg]
     this.addDrawable(victoryBox);
     this.player.x_speed = 0;
+    this.up_speed = 0;
     this.currentMode = () => {
       this.draw(this.ctx)
       this.ctx.font = "48px serif";
@@ -275,6 +280,7 @@ class Gamestate {
       const text = `Help Santa gather the lost gifts. You have ${game_duration} seconds!`
       this.breakTextCenter(this.ctx, text, 20, y_mid + 40, x_mid, 5)
       this.ctx.fillStyle = "beige";
+      this.move();
     }
   }
 
@@ -343,9 +349,9 @@ class Gamestate {
 
 
 
-function drawText(text, canvasContext, x, y) {
+function drawText(text, canvasContext, x, y, color="black") {
   canvasContext.font = "48px serif";
-  canvasContext.fillStyle = "black";
+  canvasContext.fillStyle = color;
   canvasContext.fillText(text, x, y);
   canvasContext.fillStyle = "beige";
 }
@@ -527,7 +533,7 @@ class Player extends Box {
     canvasContext.save();
     // move origin to sprite center
     canvasContext.translate(this.x_pos + this.width / 2, this.y_pos + this.height / 2);
-    // rotate sprite depending on horizontal speed. 
+    // rotate sprite depending on horizontal speed.
     let angle = Math.min(Math.max(this.x_speed, -max_speed), max_speed) / max_speed * Math.PI / 2 * 0.9;  // -max_speed -> -90°, 0->0, +max_speed -> +90°, only 90% of 90° since the player is always moving upward
     canvasContext.rotate(angle);
     canvasContext.drawImage(this.images[Math.floor(this.i)], -this.width / 2, -this.height / 2, this.width, this.height);
