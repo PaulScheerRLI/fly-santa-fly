@@ -30,7 +30,7 @@ let position_inertia = 1;
 let max_speed = 500;
 let up_speed = 200;
 let up_speed_max = 300; // speed at the end of the game
-let game_duration = 20; //s
+let game_duration = 100; //s
 let command_max = 1;
 let bounce_factor = 1;
 
@@ -91,8 +91,14 @@ class Gamestate {
 
   drawCountdown() {
     this.draw(this.ctx);
+    const x_mid = this.ctx.canvas.width / 2;
+    const y_mid = 2 * this.ctx.canvas.height / 5;
+    this.ctx.font = "48px serif";
+    this.ctx.fillStyle = "black";
     this.playTime += this.dt;
-    drawText("Start in " + (this.playTime * -1).toFixed(0) + " s", this.ctx, 500, 200);
+    this.breakTextCenter(this.ctx, "Start in " + Math.abs((this.playTime * -1)).toFixed(0) + " s", 20, y_mid, x_mid, 5)
+    this.ctx.fillStyle = "beige";
+
     if (this.playTime >= 0) {
       this.switchMode("play4real");
     }
@@ -123,7 +129,7 @@ class Gamestate {
 
         reset_level(this);
         this.draw(this.ctx);
-        this.playTime = -1;
+        this.playTime = -3;
         window.dispatchEvent(startEvent);
         this.currentMode = () => this.drawCountdown();
         break;
@@ -242,10 +248,10 @@ class Gamestate {
   victorymode() {
 
     let x_mid = this.ctx.canvas.width / 2;
-    let y_mid = this.ctx.canvas.height / 2;
-    let w = this.ctx.canvas.width * 0.8;
-    let h = this.ctx.canvas.height;
-    let victoryBox = new Box(0 + 20, 0 + 20, w, w)
+    let y_mid = 2 * this.ctx.canvas.height / 5;
+    let w = this.ctx.canvas.width * 0.7;
+    let d = (this.ctx.canvas.width - w) / 2
+    let victoryBox = new Box(d, 0, w, w)
     victoryBox.images = [this.startScreenImg]
     this.player.x_speed = 0;
     this.addDrawable(victoryBox);
@@ -253,8 +259,8 @@ class Gamestate {
       this.draw(this.ctx);
       this.ctx.font = "48px serif";
       this.ctx.fillStyle = "white";
-      const text = `Congratulations!                   You gathered ${this.score} gifts`
-      this.breakTextCenter(this.ctx, text, 20, y_mid + 60, x_mid, 5)
+      const text = `Congratulations!               You gathered ${this.score} gifts`
+      this.breakTextCenter(this.ctx, text, 20, y_mid, x_mid, 5)
       this.ctx.fillStyle = "beige";
     }
 
