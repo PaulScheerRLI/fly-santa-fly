@@ -28,9 +28,9 @@ let speed_inertia = 20;
 let position_inertia = 1;
 // generic motion setting, also scales the command to max speed in speed mode
 let max_speed = 500;
-let up_speed = 200;
+let up_speed = 100;
 let up_speed_max = 300; // speed at the end of the game
-let game_duration = 100; //s
+let game_duration = 60; //s
 let command_max = 1;
 let bounce_factor = 1;
 

@@ -113,7 +113,7 @@ CHANNEL_LAYERS = {
 }
 
 # game logic
-CLIENT_FREQ = env.int('CLIENT_FREQ', 20)  # each client sends this many updates per second
+CLIENT_FREQ = env.int('CLIENT_FREQ', 10)  # each client sends this many updates per second
 SERVER_FREQ = env.int('SERVER_FREQ', 25)  # the game updates position this many times per second
 
 # Database

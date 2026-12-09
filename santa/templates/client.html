@@ -67,8 +67,8 @@
     const obj = document.getElementById('obj');
     const debug = document.getElementById('debug');
     const FREQ = {{ freq }};  // How often to send position to server
-    const MAX_BETA = 25.0;  // max angle of screen
-    const LPF = 32;  // low pass filter value. The higher, the more sluggish
+    const MAX_BETA = 45.0;  // max angle of screen
+    const LPF = 1;  // low pass filter value. The higher, the more sluggish
     const MAX_WIDTH = obj.parentElement.clientWidth*0.95;  // window width
     var pos = 0;  // y position on screen, [-1, 1]
     var y_f = 0;  // LPF filtered angle
