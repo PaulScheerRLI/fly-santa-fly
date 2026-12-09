@@ -280,7 +280,7 @@ class Gamestate {
       this.draw(this.ctx)
       this.ctx.font = "48px serif";
       this.ctx.fillStyle = "white";
-      const text = `Help Santa gather the lost gifts. You have ${game_duration} seconds!`
+      const text = `Help Santa gather the lost items. You have ${game_duration} seconds!`
       this.breakTextCenter(this.ctx, text, 20, y_mid, x_mid, 5)
       this.ctx.fillStyle = "beige";
       this.move();
