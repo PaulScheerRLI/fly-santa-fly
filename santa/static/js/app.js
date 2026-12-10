@@ -57,7 +57,7 @@ class Gamestate {
     this.mode = "play";
     this.ctx = ctx;
     this.y_pos = 0;
-    this.x_command = -5;
+    this.x_command = 0;
     this.playTime = 0;
     this.score = 0;
     this.up_speed = null;

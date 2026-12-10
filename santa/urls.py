@@ -14,7 +14,7 @@ urlpatterns = [
     path("select_game/", views.random_game_select, name="random_game_select"),
     # endpoint for specific gameid. store num_players in url, so we dont need db
     path("level1/", views.serve_xml_level, name="level1"),
-    path("single_play/", views.single_play, name="single_play"),
+    path("single_play/", views.solo, name="single_play"),
     path("nav/", views.navigation, name="nav"),
     # path("random_game_select/<str:isplayer>/<int:gameid>/<int:santaid>/", views.Consumer.as_asgi()),
 ]

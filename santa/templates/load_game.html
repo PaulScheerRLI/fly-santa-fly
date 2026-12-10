@@ -8,7 +8,7 @@ function create_game(element){
     ctx.canvas.width = width;
     ctx.canvas.height = height;
 
-    gamestate = new Gamestate(ctx);
+    let gamestate = new Gamestate(ctx);
     let player = new Player(200, 200, 150, 150);
     player.images = santaImages;
 

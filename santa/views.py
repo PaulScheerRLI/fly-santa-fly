@@ -58,17 +58,21 @@ def watch_games(request):
     else:
         ip = settings.IP
     context |= {"ip": ip, "port": settings.PORT}
-    context["freq"] = settings.SERVER_FREQ;
+    context["freq"] = settings.SERVER_FREQ
     return render(request, "watch_games.html", context)
 
 
 def client(request):
-    gid = request.GET.get('team', None)
+    gid = request.GET.get("team", None)
     if not gid:
         redirect_url = f"{reverse('random_game_select')}"
         return HttpResponseRedirect(redirect_url)
-    context = {'gid': gid, 'freq': settings.CLIENT_FREQ}
+    context = {"gid": gid, "freq": settings.CLIENT_FREQ}
     return render(request, "client.html", context)
+
+
+def solo(request):
+    return render(request, "solo.html", {})
 
 
 def lobby(request):
@@ -113,13 +117,14 @@ def select_game(gids=None):
     global games
     gids = gids or ["Elves", "Reindeer"]
     _games = [games.setdefault(gid, Game(gid, {})) for gid in gids]
-    
+
     min_players = min((len(x.players) for x in _games))
     games_with_fewest_players = list(
         filter(lambda x: len(x.players) <= min_players, _games)
     )
     selected_game = random.choice(games_with_fewest_players)
     return selected_game
+
 
 def random_game_select(request):
     selected_game = select_game(request.GET.getlist("gameid", None))
@@ -185,13 +190,13 @@ class Consumer(AsyncWebsocketConsumer):
         # make sure the values can be summed. Discard other values
         if not self.isplayer and self.id == "lobby":
             # special case: aggregate values for two rooms
-            game1 = games.setdefault('Elves', Game(id='Elves'))
-            game2 = games.setdefault('Reindeer', Game(id='Reindeer'))
+            game1 = games.setdefault("Elves", Game(id="Elves"))
+            game2 = games.setdefault("Reindeer", Game(id="Reindeer"))
             players = list(game1.players.values()) + list(game2.players.values())
         else:
             # normal case
             players = self.game.players.values()
-        values = 0;
+        values = 0
         good_values_count = 0
         for raw_val in players:
             try:
@@ -205,7 +210,9 @@ class Consumer(AsyncWebsocketConsumer):
                 "type": "msg",
                 "message": {
                     "players": good_values_count,
-                    "beta_avg": values / good_values_count if good_values_count > 0 else 0,
+                    "beta_avg": (
+                        values / good_values_count if good_values_count > 0 else 0
+                    ),
                 },
             },
         )
