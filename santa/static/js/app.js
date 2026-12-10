@@ -71,6 +71,7 @@ class Gamestate {
     this.gameoverScreenImg = null;
     this.startScreenImg = null;
     this.lastDraw = null;
+    this.missed = 0;
   }
 
   move_command(num) {
@@ -163,8 +164,9 @@ class Gamestate {
     for (const drawable of this.drawables) {
       drawable.y_pos += this.up_speed * this.dt;
       // remove all items to  the left of the screen
-      if (drawable.x_pos + drawable.width < -100) {
+      if (drawable.y_pos > this.ctx.canvas.height) {
         outside.push(i)
+        if (drawable.canCollide) this.missed += 1;
       }
       i++;
     }
@@ -226,6 +228,11 @@ class Gamestate {
     this.up_speed = up_speed + this.playTime / game_duration * (up_speed_max - up_speed)
     this.draw(this.ctx);
     this.drawText("Score: " + (this.score).toFixed(0), this.ctx, 30, 50);
+
+    this.ctx.font = "30px serif";
+    this.ctx.fillStyle = "#808080";
+    this.ctx.fillText("Missed: " + this.missed, 30, this.ctx.canvas.height - 10);
+    this.ctx.fillStyle = "beige";
     let remaining_time = game_duration - this.playTime;
     if (remaining_time > 10)
       this.drawText(remaining_time.toFixed(0), this.ctx, 420, 50);
@@ -261,6 +268,11 @@ class Gamestate {
       this.ctx.fillStyle = "white";
       const text = `Congratulations!               You gathered ${this.score} gifts`
       this.breakTextCenter(this.ctx, text, 20, y_mid, x_mid, 5)
+      this.ctx.fillStyle = "beige";
+
+      this.ctx.font = "30px serif";
+      this.ctx.fillStyle = "#808080";
+      this.ctx.fillText("Missed: " + this.missed, 30, this.ctx.canvas.height - 10);
       this.ctx.fillStyle = "beige";
     }
 
@@ -608,6 +620,7 @@ function reset_level(gamestate) {
   gamestate.drawables = [];
   gamestate.score = 0;
   gamestate.up_speed = up_speed;
+  gamestate.missed = 0;
 
   return
 

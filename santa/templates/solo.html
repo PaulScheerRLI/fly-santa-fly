@@ -143,6 +143,12 @@
       <div>
           <div id='debugEl' style="display:none;"></div>
 
+
+      <button x-data="{rotated: false}"
+              @click="rotated = !rotated;
+                      document.querySelector('.canvas-wrap canvas').style.setProperty('--tilt', rotated ? '90deg' : '0deg')">
+        Rotate Screen!
+      </button>
       <button id="startButton" onclick="start()">Start!</button>
       <aside x-show="showAside" class="sidebar">
         <div x-data="{show:false}">
@@ -221,7 +227,6 @@
     const LPF = 1;  // low pass filter value. The higher, the more sluggish
     var y_f = 0;  // LPF filtered angle
 
-    document.querySelector('.canvas-wrap canvas').style.setProperty('--tilt', `${90}deg`);
     function handleOrientation(event) {
         // for vertical play
       const debugEl=document.getElementById('debugEl');
